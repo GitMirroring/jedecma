@@ -1,7 +1,7 @@
 /* 
  * EcoEdit.java - examination data dialog
  * 
- * Copyright (c) 2017 Stefano Marchetti
+ * Copyright (c) 2018 Stefano Marchetti
  * 
  * This file is part of Jedecma - breast ultrasound examinations archiving software
  * 
