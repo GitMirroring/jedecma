@@ -1,7 +1,7 @@
 /*  
  * EcoExp.java - exports examinations data to CSV file
  * 
- * Copyright (c) 2018 Stefano Marchetti
+ * Copyright (c) 2019 Stefano Marchetti
  * 
  * This file is part of Jedecma - breast ultrasound examinations archiving software
  * 
