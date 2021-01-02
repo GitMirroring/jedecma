@@ -1,5 +1,5 @@
 Jedecma - breast ultrasound examinations archiving software
-Copyright (c) 2020 Stefano Marchetti.
+Copyright (c) 2021 Stefano Marchetti.
 
 Jedecma is free software: you can redistribute it and/or modify it under the terms of the GNU General Public License version 3 as published by the Free Software Foundation.
 
@@ -17,3 +17,4 @@ ChangeLog.txt
 3.1.6: Copyright updated
 3.1.7: Copyright updated
 3.1.8: Copyright updated
+3.1.9: Copyright updated
