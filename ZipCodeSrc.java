@@ -1,7 +1,7 @@
 /*  
  * ZipCodeSrc.java - Zip Codes search window
  * 
- * Copyright (c) 2021 Stefano Marchetti
+ * Copyright (c) 2022 Stefano Marchetti
  * 
  * This file is part of Jedecma - breast ultrasound examinations archiving software
  * 
