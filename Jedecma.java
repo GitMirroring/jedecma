@@ -1,7 +1,7 @@
 /* 
  * Jedecma.java - main class
  * 
- * Copyright (c) 2022 Stefano Marchetti
+ * Copyright (c) 2023 Stefano Marchetti
  * 
  * This file is part of Jedecma - breast ultrasound examinations archiving software
  * 
@@ -45,7 +45,8 @@ public class Jedecma extends JFrame {
 	//final static String progVers = "3.1.7"; final static String progBuild = "20190101-1000"; // agg.to copyright, var.EULA
 	//final static String progVers = "3.1.8"; final static String progBuild = "20200102-1000"; // agg.to copyright, var.EULA
 	//final static String progVers = "3.1.9"; final static String progBuild = "20210102-1400"; // agg.to copyright, var.EULA
-	final static String progVers = "3.1.10"; final static String progBuild = "20220103-2200"; // agg.to copyright, var.EULA
+	//final static String progVers = "3.1.10"; final static String progBuild = "20220103-2200"; // agg.to copyright, var.EULA
+	final static String progVers = "3.1.11"; final static String progBuild = "20230101-2200"; // agg.to copyright, var.EULA
 	// ****************************************************************
 	static Image logo1 = null;
 	static Image logo2 = null;
