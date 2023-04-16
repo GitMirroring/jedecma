@@ -1,5 +1,5 @@
 /*  
- * ActivationKey.java - activation key management
+* * ActivationKey.java - activation key management
  * 
  * Copyright (c) 2023 Stefano Marchetti
  * 
@@ -31,6 +31,7 @@ public class ActivationKey {
 	boolean enablePrinting;
 	boolean enableStatistics;
 	boolean enableTools;
+	boolean enableDataManagement;
 
 	ActivationKey() {
 		serialNumber = "0000";
@@ -40,6 +41,7 @@ public class ActivationKey {
 		enablePrinting = false;
 		enableStatistics = false;
 		enableTools = false;
+		enableDataManagement = false;
 	}
 
 	void readKey() {
@@ -87,11 +89,19 @@ public class ActivationKey {
 				enableTools = false;
 			}
 
+			str = s.substring(9, 10);
+			if (str.equals("1")) {
+				enableDataManagement = true;
+			} else {
+				enableDataManagement = false;
+			}
+
 		}
 		System.out.println(Uti1.date2String(expDate) + " serNumb="
 				+ serialNumber + " EnMulti=" + enableMulti + " EnWrite="
 				+ enableWrite + " EnPrint=" + enablePrinting + " EnStats="
-				+ enableStatistics + " EnTools=" + enableTools);
+				+ enableStatistics + " EnTools=" + enableTools
+				+ " EnDataMngmt=" + enableDataManagement);
 
 	}
 
@@ -142,6 +152,10 @@ public class ActivationKey {
 	public boolean isEnableTools() {
 		return enableTools;
 	}
+	
+	public boolean isEnableDataManagement() {
+		return enableDataManagement;
+	}
 
 	public String sscc_chk(String key) {
 		int sscc_chk = 0;
@@ -172,7 +186,7 @@ public class ActivationKey {
 		 * calendar.getTime(); String d1 = Uti1.date2String(d); String expire =
 		 * d1.substring(0,2) + d1.substring(3,5) + d1.substring(6);
 		 */
-		String expire = "31122099";
+		String expire = "31122029";
 
 		String newKey = "0000" // serial
 				+ "0" // multiuser
@@ -180,7 +194,8 @@ public class ActivationKey {
 				+ "1" // print
 				+ "1" // statistics
 				+ "1" // tools
-				+ "000" // other
+				+ "0" // data management
+				+ "00" // other flags
 				+ expire; // expire
 
 		String chk = sscc_chk(newKey);

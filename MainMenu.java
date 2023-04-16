@@ -53,6 +53,7 @@ public class MainMenu {
 		item13.addActionListener(new MenuAct(13));
 		item13.setMnemonic('P');
 		menu1.add(item13);
+		menu1.addSeparator();
 
 		JMenuItem item15 = new JMenuItem(
 				Jedecma.localMessagesBundle.getString("EXIT"));
@@ -81,17 +82,10 @@ public class MainMenu {
 			menu2.addSeparator();
 
 			JMenuItem item28 = new JMenuItem(
-					Jedecma.localMessagesBundle.getString("EXPORT_EDECAN"));
+					Jedecma.localMessagesBundle.getString("EXPORT_EDECMA"));
 			item28.addActionListener(new MenuAct(28));
 			item28.setMnemonic('A');
 			menu2.add(item28);
-
-			JMenuItem item29 = new JMenuItem(
-					Jedecma.localMessagesBundle.getString("EXPORT_EDECMA"));
-			item29.addActionListener(new MenuAct(29));
-			item29.setMnemonic('E');
-			menu2.add(item29);
-
 		}
 
 		if (Jedecma.ak.isEnableTools()) {
@@ -105,12 +99,13 @@ public class MainMenu {
 				}
 			}
 
-			JMenuItem item32 = new JMenuItem(
+			JMenuItem item31 = new JMenuItem(
 					Jedecma.localMessagesBundle.getString("CONFIG"));
-			item32.addActionListener(new MenuAct(32));
-			item32.setMnemonic('G');
-			menu3.add(item32);
+			item31.addActionListener(new MenuAct(31));
+			item31.setMnemonic('C');
+			menu3.add(item31);
 
+			
 			JMenuItem item33 = new JMenuItem(
 					Jedecma.localMessagesBundle.getString("USERS_MANAGEMENT"));
 			item33.addActionListener(new MenuAct(33));
@@ -119,19 +114,30 @@ public class MainMenu {
 				item33.setEnabled(false);
 			}
 			menu3.add(item33);
+		}
 
-			JMenuItem item31 = new JMenuItem(
+		if (Jedecma.ak.isEnableDataManagement()) {	
+			JMenu menu4 = new JMenu(Jedecma.localMessagesBundle.getString("DATA_MANAGEMENT"));
+			menu4.setMnemonic('D');
+			menuBar.add(menu4);
+			
+			JMenuItem item41 = new JMenuItem(
 					Jedecma.localMessagesBundle.getString("DATA_MANAGEMENT"));
-			item31.addActionListener(new MenuAct(31));
-			item31.setMnemonic('D');
-			menu3.add(item31);
+			item41.addActionListener(new MenuAct(41));
+			item41.setMnemonic('D');
+			menu4.add(item41);
 
-			JMenuItem item34 = new JMenuItem(
-					Jedecma.localMessagesBundle.getString("CCDB_IMPORT"));
-			item34.addActionListener(new MenuAct(34));
-			item34.setMnemonic('I');
-			menu3.add(item34);
+			JMenuItem item42 = new JMenuItem(
+				Jedecma.localMessagesBundle.getString("EXPORT_EDECAN"));
+			item42.addActionListener(new MenuAct(42));
+			item42.setMnemonic('E');
+			menu4.add(item42);
 
+			JMenuItem item44 = new JMenuItem(
+				Jedecma.localMessagesBundle.getString("CCDB_IMPORT"));
+			item44.addActionListener(new MenuAct(44));
+			item44.setMnemonic('I');
+			menu4.add(item44);
 		}
 
 		menuBar.add(Box.createHorizontalGlue());
@@ -199,21 +205,21 @@ class MenuAct implements ActionListener {
 			activeProc = new Stat2();
 			break;
 		case 28:
-			activeProc = new AnaExp();
-			break;
-		case 29:
 			activeProc = new EcoExp();
 			break;
-		case 31:
+		case 42:
+			activeProc = new AnaExp();
+			break;
+		case 41:
 			activeProc = new SQLTool();
 			break;
-		case 32:
+		case 31:
 			activeProc = new Config();
 			break;
-		case 33:
+		case 43:
 			new UsersMgr();
 			break;
-		case 34:
+		case 44:
 			activeProc = new CcdbImp();
 			break;
 		case 91:
