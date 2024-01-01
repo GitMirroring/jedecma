@@ -1,7 +1,7 @@
 /*  
  * About.java - about window
  * 
- * Copyright (c) 2023 Stefano Marchetti
+ * Copyright (c) 2024 Stefano Marchetti
  * 
  * This file is part of Jedecma - breast ultrasound examinations archiving software
  * 
