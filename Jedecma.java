@@ -48,7 +48,8 @@ public class Jedecma extends JFrame {
 	//final static String progVers = "3.1.10"; final static String progBuild = "20220103-2200"; // agg.to copyright, var.EULA
 	//final static String progVers = "3.1.11"; final static String progBuild = "20230101-2200"; // agg.to copyright, var.EULA
 	//final static String progVers = "3.1.12"; final static String progBuild = "20230410-1550"; // var.ActivationKey, MainMenu
-	final static String progVers = "3.1.13"; final static String progBuild = "20240101-0001"; // agg.to copyright, var.EULA
+	//final static String progVers = "3.1.13"; final static String progBuild = "20240101-0001"; // agg.to copyright, var.EULA
+	final static String progVers = "3.1.14"; final static String progBuild = "20240706-1650"; // riporta msg SQLException
 	// ****************************************************************
 	static Image logo1 = null;
 	static Image logo2 = null;

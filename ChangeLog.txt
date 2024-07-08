@@ -22,3 +22,4 @@ ChangeLog.txt
 3.1.11: Copyright updated
 3.1.12: install parameters, docs updated
 3.1.13: Copyright updated
+3.1.14: detailed message in db connection

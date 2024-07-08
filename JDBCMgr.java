@@ -82,8 +82,12 @@ public class JDBCMgr {
       System.err.println(ex);
     }
     catch (SQLException ex) {
-      Uti1.error("unable to connect to database: " + url, true);
-      System.err.println(ex);
+    	String msg = SQLExceptionPrint((SQLException)ex);
+    	if ( msg.equals("")) { 
+        	msg = "*** unable to connect to database: " + url + " see log";
+    	}
+    	Uti1.error(msg, true);
+    	System.err.println(msg);
     }
     
     isOpen = true;
@@ -242,4 +246,21 @@ public class JDBCMgr {
 	  return dbType;
   }
 
+  static String SQLExceptionPrint(SQLException sqle) {
+	  	String s = "";
+	      while (sqle != null) {
+	          System.err.println("\n---SQLException Caught---\n");
+	          System.err.println("SQLState:   " + (sqle).getSQLState());
+	          System.err.println("Severity: " + (sqle).getErrorCode());
+	          System.err.println("Message:  " + (sqle).getMessage());
+	          if ( ! s.equals("")) {
+	        	  s += "\n";
+	          }
+	          s += (sqle).getMessage();
+	          //sqle.printStackTrace(); 
+	          sqle = sqle.getNextException();
+	      }
+	      return s;
+	  }
+  
 } /// end class JDBCMgr
