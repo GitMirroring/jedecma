@@ -1,7 +1,7 @@
 /*  
  * EcoTxt.java - examination text object
  * 
- * Copyright (c) 2024 Stefano Marchetti
+ * Copyright (c) 2025 Stefano Marchetti
  * 
  * This file is part of Jedecma - breast ultrasound examinations archiving software
  * 
