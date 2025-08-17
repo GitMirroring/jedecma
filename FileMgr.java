@@ -1,30 +1,35 @@
-/*  
- * FileMgr.java - (image) file management 
- * 
+/*
+ * FileMgr.java - (image) file management
+ *
  * Copyright (c) 2025 Stefano Marchetti
- * 
+ *
  * This file is part of Jedecma - breast ultrasound examinations archiving software
- * 
+ *
  * Jedecma is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- * 
+ *
  * Jedecma is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
  * along with Jedecma.  If not, see <http://www.gnu.org/licenses/>.
- *  
+ *
 */
 
 package jedecma;
 
-import java.util.*;
-import java.awt.*;
-import java.awt.event.*;
+import java.awt.Component;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
 import java.io.File;
 import java.io.FileInputStream;
 import java.io.FileNotFoundException;
@@ -32,12 +37,25 @@ import java.io.FileOutputStream;
 import java.io.IOException;
 import java.io.InputStream;
 import java.io.OutputStream;
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.Iterator;
+import java.util.Vector;
 
-import javax.swing.*;
+import javax.swing.AbstractCellEditor;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JFileChooser;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
 import javax.swing.table.DefaultTableModel;
 import javax.swing.table.TableCellEditor;
 import javax.swing.table.TableColumn;
-import javax.swing.event.*;
 
 public class FileMgr extends JPanel {
 	private static final long serialVersionUID = 1L;
@@ -45,7 +63,7 @@ public class FileMgr extends JPanel {
 	private FileTableModel model;
 	private JTable table;
 	private JButton selBut, newBut, delBut;
-	private ArrayList<String> fileNames = new ArrayList<String>();
+	private ArrayList<String> fileNames = new ArrayList<>();
 	private EcoEdit parent;
 	private JFileChooser fc = new JFileChooser();
 	final int COL_FILE = 0;
@@ -58,14 +76,14 @@ public class FileMgr extends JPanel {
 		nrexam = nr;
 		setGui();
 	}
-	
+
 	private void setGui() {
 		model = new FileTableModel();
 		table = new JTable(model);
 		model.addColumn(""); // "filename");
 		model.addColumn("Op"); // ("operazione: C=Copia; D=Delete");
 		model.addColumn(Jedecma.localMessagesBundle.getString("IMG_COL_LABEL"));
-		
+
 		TableColumn column = null;
 		column = table.getColumnModel().getColumn(COL_OP);
 		column.setMaxWidth(25);
@@ -75,7 +93,7 @@ public class FileMgr extends JPanel {
 		column.setMinWidth(0);
 		column.setMaxWidth(0);
 		column.setPreferredWidth(0);
-		
+
 		table.setColumnSelectionAllowed(false);
 		table.setRowSelectionAllowed(true);
 		table.setSelectionMode(ListSelectionModel.SINGLE_SELECTION);
@@ -121,7 +139,7 @@ public class FileMgr extends JPanel {
 
 		delBut.setEnabled(false);
 		selBut.setEnabled(false);
-		if ((Jedecma.ak.isEnableWrite() == false) || parent.readOnly
+		if (!Jedecma.ak.isEnableWrite() || parent.readOnly
 				|| parent.busy) {
 			newBut.setEnabled(false);
 		}
@@ -142,15 +160,16 @@ public class FileMgr extends JPanel {
 			}
 		}
 	}
-	
+
 	public int getTableSize() {
 		return table.getRowCount();
 	}
-	
-	void storeFiles() { 
+
+	void storeFiles() {
 		// copia i files di tipo "C" indicati in tabella
 		// cancella i files di tipo "D" indicati in tabella
 		javax.swing.SwingUtilities.invokeLater(new Runnable() {
+			@Override
 			public void run() {
 
 				int rows = table.getRowCount();
@@ -184,13 +203,13 @@ public class FileMgr extends JPanel {
 							System.out.println("copy from " + srcFile + " to "
 									+ newFile);
 						} // end if folder
-						
+
 						String note = (String) table.getModel().getValueAt(r, COL_NOTE);
 						if ( note.equals("") ) { note = fileBaseName; }
-						EcoImg img =findEcoImg(nrexam, fileBaseName); 
-						if ( img.getExamnr() == nrexam) { // esiste: scrivo solo se nota diversa																
-							if (! img.getNote().equals(note)) {  
-								img.setNote(note);								
+						EcoImg img =findEcoImg(nrexam, fileBaseName);
+						if ( img.getExamnr() == nrexam) { // esiste: scrivo solo se nota diversa
+							if (! img.getNote().equals(note)) {
+								img.setNote(note);
    								img.writeEcoImg(img.getId());
 							}
 
@@ -199,16 +218,16 @@ public class FileMgr extends JPanel {
 							img.setNote(note); // note
 							img.setExamnr(nrexam);
 							img.writeEcoImg(0);
-						}							
+						}
 					} // end if "C"
 					if (op.equals("D")) {
 							String fileBaseName = (String) table.getModel()
 									.getValueAt(r, COL_FILE);
-							
+
 							String fileToDel = getFolder()
 									+ System.getProperty("file.separator")
 									+ fileBaseName;
-							
+
 							File fn = new File (fileToDel);
 							if ( fn.exists()) {
 							  try {
@@ -218,7 +237,7 @@ public class FileMgr extends JPanel {
 							    System.out.println("cannot delete file " + fileBaseName);
 						      }
 							}
-							EcoImg img =findEcoImg(nrexam, fileBaseName); 
+							EcoImg img =findEcoImg(nrexam, fileBaseName);
 							if ( img.getExamnr() == nrexam) { // esiste
 								img.deleteEcoImg();
 							}
@@ -226,14 +245,14 @@ public class FileMgr extends JPanel {
 					if (op.equals("")) {
 						String fileBaseName = (String) table.getModel()
 								.getValueAt(r, COL_FILE);
-						EcoImg img =findEcoImg(nrexam, fileBaseName); 
+						EcoImg img =findEcoImg(nrexam, fileBaseName);
 						if ( img.getExamnr() == nrexam) { // esiste
 							String note = (String) table.getModel().getValueAt(r, COL_NOTE);
 							if (! img.getNote().equals(note)) { // scrive solo se e' diversa
 								img.setNote(note);
 								img.writeEcoImg(img.getId());
-							}								
-						}				
+							}
+						}
 					} // end if ""
 				} // end for
 			} // end run()
@@ -247,14 +266,14 @@ public class FileMgr extends JPanel {
 		if (path.exists()) {
 			fileNames = readFolder(path);
 			for (Iterator<String> i = fileNames.iterator(); i.hasNext();) {
-				String item = (String) i.next();
+				String item = i.next();
 				String extension = Uti1.getExtension(new File (item));
 				extension = extension.toLowerCase();
 				if (extension.equals("jpg")
 						|| extension.equals("png")
 						|| extension.equals("bmp") ) {
 				  // System.out.println(item);
-				  Vector<Object> nextRow = new Vector<Object>();
+				  Vector<Object> nextRow = new Vector<>();
 				  nextRow.addElement(item);
 				  nextRow.addElement(""); // "" = nessuna operazione
 				  // cerca commento associato al nume file
@@ -262,7 +281,7 @@ public class FileMgr extends JPanel {
 				  String note = item;
 				  if ( img.getExamnr() == nrexam) { // esiste: carica note
 					note = img.getNote();
-				  }	
+				  }
 				  nextRow.addElement(note); // note
 				  model.addRow(nextRow);
 			} // extension
@@ -272,10 +291,10 @@ public class FileMgr extends JPanel {
 
 	private EcoImg findEcoImg(int nr, String bn) {
 		EcoImg img = new EcoImg();
-		img.readEcoImg(nr, bn); 
-		return img; 
+		img.readEcoImg(nr, bn);
+		return img;
 	}
-	
+
 	private String getFolder() {
 		EcoImg tmpImg = new EcoImg();
 		tmpImg.setExamnr(nrexam);
@@ -287,7 +306,7 @@ public class FileMgr extends JPanel {
 	}
 
 	private ArrayList<String> readFolder(File fld) {
-		ArrayList<String> fn = new ArrayList<String>(Arrays.asList(fld.list()));
+		ArrayList<String> fn = new ArrayList<>(Arrays.asList(fld.list()));
 		System.out.println(fn.size() + " files in folder");
 		return fn;
 	}
@@ -318,16 +337,17 @@ public class FileMgr extends JPanel {
 
 	public class FileTableModel extends DefaultTableModel {
 		/**
-		 * 
+		 *
 		 */
 		private static final long serialVersionUID = 1L;
 
+		@Override
 		public boolean isCellEditable(int row, int col) {
-			
-			if ((col == COL_NOTE) 
-				&& (Jedecma.ak.isEnableWrite() == true) 
+
+			if ((col == COL_NOTE)
+				&& Jedecma.ak.isEnableWrite()
 				&& !(parent.readOnly)
-				&& !(parent.busy)) {						
+				&& !(parent.busy)) {
                 return true;
             } else {
 			    return false;
@@ -345,6 +365,7 @@ public class FileMgr extends JPanel {
 			this.table = table;
 		}
 
+		@Override
 		public void valueChanged(ListSelectionEvent e) {
 			// If cell selection is enabled, both row and column
 			// change events are fired
@@ -362,7 +383,7 @@ public class FileMgr extends JPanel {
 					System.out.println("Row selected " + r);
 					delBut.setEnabled(true);
 					selBut.setEnabled(true);
-					if ((Jedecma.ak.isEnableWrite() == false)
+					if (!Jedecma.ak.isEnableWrite()
 							|| parent.readOnly || parent.busy) {
 						delBut.setEnabled(false);
 					}
@@ -384,6 +405,7 @@ public class FileMgr extends JPanel {
 	}
 
 	public class mouseSelListener extends MouseAdapter {
+		@Override
 		public void mouseClicked(MouseEvent evt) {
 			if (evt.getClickCount() == 2) {
 
@@ -398,7 +420,7 @@ public class FileMgr extends JPanel {
 
 				if (table.getRowSelectionAllowed()) {
 					if ((rows > 0) && (r != -1)) {
-					
+
 						String fn = "";
 						if (((String) table.getModel().getValueAt(r, COL_OP))
 								.equals("C")) {
@@ -410,9 +432,10 @@ public class FileMgr extends JPanel {
 									+ ((String) table.getModel().getValueAt(r, COL_FILE));
 						}
 						System.out.println("File (mouse) selected " + fn);
-						
+
 						final String file = fn;
 						javax.swing.SwingUtilities.invokeLater(new Runnable() {
+							@Override
 							public void run() {
 								new ImgViewer(file, parent);
 							}
@@ -421,7 +444,7 @@ public class FileMgr extends JPanel {
 					}
 				}
 
-				if ((Jedecma.ak.isEnableWrite() == true) && !(parent.readOnly)
+				if (Jedecma.ak.isEnableWrite() && !(parent.readOnly)
 						&& !(parent.busy)) {
 					newBut.setEnabled(true);
 				}
@@ -431,6 +454,7 @@ public class FileMgr extends JPanel {
 	}
 
 	class SelListener implements ActionListener {
+		@Override
 		public void actionPerformed(ActionEvent e) {
 
 			delBut.setEnabled(false);
@@ -454,17 +478,18 @@ public class FileMgr extends JPanel {
 								+ ((String) table.getModel().getValueAt(r, COL_FILE));
 					}
 					System.out.println("File (button) selected " + fn);
-					
+
 					final String file = fn;
 					javax.swing.SwingUtilities.invokeLater(new Runnable() {
+						@Override
 						public void run() {
 							new ImgViewer(file, parent);
 						}
 					});
-					
+
 				}
 			}
-			if ((Jedecma.ak.isEnableWrite() == true) && !(parent.readOnly)
+			if (Jedecma.ak.isEnableWrite() && !(parent.readOnly)
 					&& !(parent.busy)) {
 				newBut.setEnabled(true);
 			}
@@ -473,6 +498,7 @@ public class FileMgr extends JPanel {
 	}
 
 	class NewListener implements ActionListener {
+		@Override
 		public void actionPerformed(ActionEvent e) {
 
 			delBut.setEnabled(false);
@@ -489,24 +515,25 @@ public class FileMgr extends JPanel {
 				final File[] fileArray = fc.getSelectedFiles();
 
 				javax.swing.SwingUtilities.invokeLater(new Runnable() {
+					@Override
 					public void run() {
 
-						for (int fi = 0; fi < fileArray.length; fi++) {
+						for (File element : fileArray) {
 
-							String item = fileArray[fi].getName();
+							String item = element.getName();
 
-							Vector<Object> nextRow = new Vector<Object>();
+							Vector<Object> nextRow = new Vector<>();
 							nextRow.addElement(item); // nome file
 							nextRow.addElement("C"); // C=Copy
 							String note = item;
-							EcoImg img =findEcoImg(nrexam, item); 
+							EcoImg img =findEcoImg(nrexam, item);
   						    if ( img.getExamnr() == nrexam) { // esiste
 								note = img.getNote();
 							}
 							nextRow.addElement(note); // note
 							model.addRow(nextRow);
 							System.out.println("addRow "
-									+ fileArray[fi].getAbsolutePath());
+									+ element.getAbsolutePath());
 
 						} // end for array files
 					} // end run()
@@ -515,7 +542,7 @@ public class FileMgr extends JPanel {
 
 			// delBut.setEnabled(false);
 			// selBut.setEnabled(false);
-			if ((Jedecma.ak.isEnableWrite() == true) && !(parent.readOnly)
+			if (Jedecma.ak.isEnableWrite() && !(parent.readOnly)
 					&& !(parent.busy)) {
 				newBut.setEnabled(true);
 			}
@@ -524,6 +551,7 @@ public class FileMgr extends JPanel {
 	}
 
 	class MyFileFilter extends javax.swing.filechooser.FileFilter {
+		@Override
 		public boolean accept(File f) {
 			if (f.isDirectory()) {
 				return true;
@@ -541,12 +569,14 @@ public class FileMgr extends JPanel {
 			return false;
 		}
 
+		@Override
 		public String getDescription() {
 			return "images";
 		}
 	}
 
 	class DelListener implements ActionListener {
+		@Override
 		public void actionPerformed(ActionEvent e) {
 			int rows = table.getRowCount();
 			int r = table.getSelectedRow();
@@ -566,11 +596,11 @@ public class FileMgr extends JPanel {
 						table.getModel().setValueAt("", r, COL_OP);
 					} else if (op.equals("C")) {
 						model.removeRow(r);
-					}					
+					}
 				}
 				// delBut.setEnabled(true);
 				// selBut.setEnabled(true);
-				if ((Jedecma.ak.isEnableWrite() == true) && !(parent.readOnly)
+				if (Jedecma.ak.isEnableWrite() && !(parent.readOnly)
 						&& !(parent.busy)) {
 					newBut.setEnabled(true);
 				}
@@ -578,18 +608,19 @@ public class FileMgr extends JPanel {
 			table.clearSelection();
 		}
 	}
-	
+
 	   public class NoteEditor extends AbstractCellEditor implements TableCellEditor {
 	        /**
-		 * 
+		 *
 		 */
 		private static final long serialVersionUID = 1L;
 			// This is the component that will handle the editing of the
 	        // cell value
 	        JComponent component = new JTextField();
-	    
+
 	        // This method is called when a cell value is edited by the user.
-	        public Component getTableCellEditorComponent(JTable table, Object value,
+	        @Override
+			public Component getTableCellEditorComponent(JTable table, Object value,
 	                boolean isSelected, int rowIndex, int vColIndex) {
 	            // 'value' is value contained in the cell located at
 	            // (rowIndex, vColIndex)
@@ -601,17 +632,18 @@ public class FileMgr extends JPanel {
 	            // Return the configured component
 	            return component;
 	        }
-	    
+
 	        // This method is called when editing is completed.
 	        // It must return the new value to be stored in the cell.
-	        public Object getCellEditorValue() {
-		
+	        @Override
+			public Object getCellEditorValue() {
+
 		    String text = ((JTextField)component).getText();
 		    if (text.length() > NOTE_SIZE) {
 		       text = text.substring(0, NOTE_SIZE);
 		    }
 	            return (text.trim());
-	        } 
+	        }
 
 	    }
 

@@ -1,29 +1,34 @@
-/*  
+/*
  * MainMenu.java - the menu
- * 
+ *
  * Copyright (c) 2025 Stefano Marchetti
- * 
+ *
  * This file is part of Jedecma - breast ultrasound examinations archiving software
- * 
+ *
  * Jedecma is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- * 
+ *
  * Jedecma is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
  * along with Jedecma.  If not, see <http://www.gnu.org/licenses/>.
- *  
+ *
  */
 
 package jedecma;
 
-import java.awt.event.*;
-import javax.swing.*;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+
+import javax.swing.Box;
+import javax.swing.JMenu;
+import javax.swing.JMenuBar;
+import javax.swing.JMenuItem;
 
 public class MainMenu {
 	JMenuBar menuBar;
@@ -105,7 +110,7 @@ public class MainMenu {
 			item31.setMnemonic('C');
 			menu3.add(item31);
 
-			
+
 			JMenuItem item33 = new JMenuItem(
 					Jedecma.localMessagesBundle.getString("USERS_MANAGEMENT"));
 			item33.addActionListener(new MenuAct(33));
@@ -116,11 +121,11 @@ public class MainMenu {
 			menu3.add(item33);
 		}
 
-		if (Jedecma.ak.isEnableDataManagement()) {	
+		if (Jedecma.ak.isEnableDataManagement()) {
 			JMenu menu4 = new JMenu(Jedecma.localMessagesBundle.getString("DATA_MANAGEMENT"));
 			menu4.setMnemonic('D');
 			menuBar.add(menu4);
-			
+
 			JMenuItem item41 = new JMenuItem(
 					Jedecma.localMessagesBundle.getString("DATA_MANAGEMENT"));
 			item41.addActionListener(new MenuAct(41));
@@ -170,6 +175,7 @@ class MenuAct implements ActionListener {
 		item = i;
 	}
 
+	@Override
 	public void actionPerformed(ActionEvent evt) {
 
 		if (activeProc != null) {
@@ -246,4 +252,4 @@ class MenuAct implements ActionListener {
 }  // end of MainMenu class
 
 
-  
+

@@ -1,31 +1,44 @@
 /*
  * AnaEdit.java - patient data dialog
- * 
+ *
  * Copyright (c) 2025 Stefano Marchetti
- * 
+ *
  * This file is part of Jedecma - breast ultrasound examinations archiving software
- * 
+ *
  * Jedecma is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- * 
+ *
  * Jedecma is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
  * along with Jedecma.  If not, see <http://www.gnu.org/licenses/>.
- *  
+ *
  */
 
 package jedecma;
 
-import java.awt.*;
-import java.awt.event.*;
-import javax.swing.*;
-import java.sql.*;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.ComboBoxModel;
+import javax.swing.JButton;
+import javax.swing.JComboBox;
+import javax.swing.JDialog;
+import javax.swing.JPanel;
 
 public class AnaEdit extends JDialog {
 
@@ -222,6 +235,7 @@ public class AnaEdit extends JDialog {
 			gb.setConstraints(postCodeBut, gbc);
 			anaPan.add(postCodeBut);
 			postCodeBut.addActionListener(new ActionListener() {
+				@Override
 				public void actionPerformed(ActionEvent e) {
 					postCodeBut.setEnabled(false);
 					ZipCodeSrc zcs = new ZipCodeSrc();
@@ -477,6 +491,7 @@ public class AnaEdit extends JDialog {
 			okBut.setMnemonic(KeyEvent.VK_O);
 			butPan.add(okBut);
 			okBut.addActionListener(new ActionListener() {
+				@Override
 				public void actionPerformed(ActionEvent e) {
 					int rc = saveData();
 					if (rc == 0) {
@@ -494,6 +509,7 @@ public class AnaEdit extends JDialog {
 			quitBut.setMnemonic(KeyEvent.VK_A);
 			butPan.add(quitBut);
 			quitBut.addActionListener(new ActionListener() {
+				@Override
 				public void actionPerformed(ActionEvent e) {
 					stop();
 				}
@@ -503,6 +519,7 @@ public class AnaEdit extends JDialog {
 			profBut.setMnemonic(KeyEvent.VK_P);
 			butPan.add(profBut);
 			profBut.addActionListener(new ActionListener() {
+				@Override
 				public void actionPerformed(ActionEvent e) {
 					new ProfTable();
 					int rc = loadProf(anprof);
@@ -510,6 +527,7 @@ public class AnaEdit extends JDialog {
 			});
 
 			addWindowListener(new WindowAdapter() {
+				@Override
 				public void windowClosing(WindowEvent e) {
 					// rimuove lock
 					if (lockCode.length() > 0) {
@@ -633,6 +651,7 @@ public class AnaEdit extends JDialog {
 		myKeyManager() {
 		}
 
+		@Override
 		public int selectionForKey(char aKey, ComboBoxModel aModel) {
 			int iCount = aModel.getSize();
 			int iPatternLen = 0;

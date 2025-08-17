@@ -1,38 +1,62 @@
-/*  
+/*
  * SQLTool.java - basic SQL client to execute operations on internal database
- * 
+ *
  * Copyright (c) 2025 Stefano Marchetti
- * 
+ *
  * This file is part of Jedecma - breast ultrasound examinations archiving software
- * 
+ *
  * Jedecma is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- * 
+ *
  * Jedecma is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
  * along with Jedecma.  If not, see <http://www.gnu.org/licenses/>.
- *  
+ *
 */
 
 
 package jedecma;
 
-import java.awt.*;
-import java.awt.event.*;
-import javax.swing.*;
-import javax.swing.event.*;
-import javax.swing.table.*;
-import java.sql.*;
-import java.io.*;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
+import java.io.BufferedReader;
+import java.io.File;
+import java.io.FileReader;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.sql.Connection;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
+import java.sql.Statement;
+
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JFileChooser;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JSplitPane;
+import javax.swing.JTabbedPane;
+import javax.swing.JTable;
+import javax.swing.JTextArea;
+import javax.swing.ListSelectionModel;
+import javax.swing.SwingConstants;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
+import javax.swing.table.DefaultTableModel;
 
 public class SQLTool implements Menuable {
-  private JButton qryBut, openBut, loadBut, showTableBut, dmpBut; 
+  private JButton qryBut, openBut, loadBut, showTableBut, dmpBut;
   private JPanel mainPan, qryPan, qryFilePan, qryTablePan, msgTablePan,dmpPan;
   private JSplitPane sp0, sp1;
   private JTabbedPane tabPan;
@@ -45,14 +69,16 @@ public class SQLTool implements Menuable {
 
   public SQLTool ()  {
   }
-    
-  public void stop ()  {
+
+  @Override
+public void stop ()  {
     saveDoneQry();
     Jedecma.mainPan.remove(mainPan);
     Jedecma.mf.repaint();
   }
 
-  public void start() {
+  @Override
+public void start() {
     mainPan = new JPanel();
     mainPan.setLayout(new BoxLayout(mainPan, BoxLayout.Y_AXIS));
 
@@ -60,11 +86,11 @@ public class SQLTool implements Menuable {
     sp0.setTopComponent(tabPan);
     sp0.setOneTouchExpandable(true);
     // sp0.setDividerLocation(0.75);
-    mainPan.add(sp0);   
+    mainPan.add(sp0);
 
-    tabPan = new JTabbedPane(JTabbedPane.TOP);
+    tabPan = new JTabbedPane(SwingConstants.TOP);
     sp0.setTopComponent(tabPan);
-    
+
     qryPan = new JPanel();
     tabPan.addTab(Jedecma.localMessagesBundle.getString("MANUAL_SQL_CMDS"),qryPan);
 
@@ -74,22 +100,23 @@ public class SQLTool implements Menuable {
 
     qry = new JTextArea(6, 50);
     qry.setDocument(new FixedSizePlainDocument(1024));
-    //qry.setText("");     
+    //qry.setText("");
     JScrollPane qryScrollPan;
     qryScrollPan = new JScrollPane(qry);
     qry.setLineWrap(true);
     qry.setWrapStyleWord(true);
     Uti1.bldConst(gbcQPan, 0, 0, 10, 2, 1, 1, GridBagConstraints.NORTH, GridBagConstraints.BOTH);
     gbQPan.setConstraints(qryScrollPan, gbcQPan);
-    qryPan.add(qryScrollPan); 
+    qryPan.add(qryScrollPan);
     qryBut = new JButton(Jedecma.localMessagesBundle.getString("EXECUTE"));
     qryBut.setMnemonic(KeyEvent.VK_E);
     qryBut.addActionListener(new ActionListener() {
-      public void actionPerformed(ActionEvent e) {
+      @Override
+	public void actionPerformed(ActionEvent e) {
         String q = qry.getText();
         doQuery(q);
 	qry.setText(q.trim());
-      }      
+      }
     });
     Uti1.bldConst(gbcQPan, 10, 0, 1, 1, 0, 0);
     gbQPan.setConstraints(qryBut, gbcQPan);
@@ -98,17 +125,18 @@ public class SQLTool implements Menuable {
     showTableBut = new JButton("showTables");
     showTableBut.setMnemonic(KeyEvent.VK_T);
     showTableBut.addActionListener(new ActionListener() {
-      public void actionPerformed(ActionEvent e) {
+      @Override
+	public void actionPerformed(ActionEvent e) {
         String q = showTables();
         if (q.length()>0) {
           doQuery(q);
         }
-      }      
+      }
     });
     Uti1.bldConst(gbcQPan, 10, 1, 1, 1, 0, 0);
     gbQPan.setConstraints(showTableBut, gbcQPan);
     qryPan.add(showTableBut);
-    
+
     qryFilePan = new JPanel();
     GridBagLayout gbFPan = new GridBagLayout();
     GridBagConstraints gbcFPan = new GridBagConstraints();
@@ -118,7 +146,8 @@ public class SQLTool implements Menuable {
     openBut = new JButton(Jedecma.localMessagesBundle.getString("BROWSE"));
     openBut.setMnemonic(KeyEvent.VK_S);
     openBut.addActionListener(new ActionListener() {
-      public void actionPerformed(ActionEvent e) {
+      @Override
+	public void actionPerformed(ActionEvent e) {
         fc.addChoosableFileFilter(new MyFileFilter());
 	fc.setCurrentDirectory(new File(Uti1.getWrkDir()));
         int returnVal = fc.showOpenDialog(null);
@@ -126,18 +155,18 @@ public class SQLTool implements Menuable {
 	  String s = fc.getSelectedFile().getAbsolutePath();
           qryFile.setText(s);
         }
-      }      
+      }
     });
     Uti1.bldConst(gbcFPan, 0, 1, 5, 1, 1, 0);
     gbFPan.setConstraints(openBut, gbcFPan);
     qryFilePan.add(openBut);
-    
+
     {
     MyJlabel lab = new MyJlabel(Jedecma.localMessagesBundle.getString("FILE_NAME"));
     Uti1.bldConst(gbcFPan, 0, 0, 4, 1, 1, 1);
     gbFPan.setConstraints(lab, gbcFPan);
     qryFilePan.add(lab);
-    qryFile = new MyJTextField (128, "", new float[]{}, 0);    
+    qryFile = new MyJTextField (128, "", new float[]{}, 0);
     qryFile.addFocusListener(new CtrTextField());
     Uti1.bldConst(gbcFPan, 4, 0, 26, 1, 1, 0);
     gbFPan.setConstraints(qryFile, gbcFPan);
@@ -150,7 +179,7 @@ public class SQLTool implements Menuable {
     Uti1.bldConst(gbcFPan, 5, 1, 3, 1, 1, 1);
     gbFPan.setConstraints(lab, gbcFPan);
     qryFilePan.add(lab);
-    recFrom = new MyJTextField (5, "0", new float[]{}, 1);    
+    recFrom = new MyJTextField (5, "0", new float[]{}, 1);
     recFrom.addFocusListener(new CtrTextField());
     Uti1.bldConst(gbcFPan, 8, 1, 4, 1, 1, 0);
     gbFPan.setConstraints(recFrom, gbcFPan);
@@ -162,7 +191,7 @@ public class SQLTool implements Menuable {
     Uti1.bldConst(gbcFPan, 12, 1, 3, 1, 1, 1);
     gbFPan.setConstraints(lab, gbcFPan);
     qryFilePan.add(lab);
-    recTo = new MyJTextField (5, "0", new float[]{}, 1);    
+    recTo = new MyJTextField (5, "0", new float[]{}, 1);
     recTo.addFocusListener(new CtrTextField());
     Uti1.bldConst(gbcFPan, 15, 1, 4, 1, 1, 0);
     gbFPan.setConstraints(recTo, gbcFPan);
@@ -172,15 +201,16 @@ public class SQLTool implements Menuable {
     loadBut = new JButton(Jedecma.localMessagesBundle.getString("EXECUTE"));
     loadBut.setMnemonic(KeyEvent.VK_U);
     loadBut.addActionListener(new ActionListener() {
-      public void actionPerformed(ActionEvent e) {
+      @Override
+	public void actionPerformed(ActionEvent e) {
       loadFileQry(qryFile.getText());
-      }      
+      }
     });
     Uti1.bldConst(gbcFPan, 25, 1, 5, 1, 1, 0);
     gbFPan.setConstraints(loadBut, gbcFPan);
     qryFilePan.add(loadBut);
-    
-    sp1 = new JSplitPane(JSplitPane.VERTICAL_SPLIT); 
+
+    sp1 = new JSplitPane(JSplitPane.VERTICAL_SPLIT);
     sp1.setOneTouchExpandable(true);
     sp1.setDividerLocation(200);
     sp0.add(sp1);
@@ -195,21 +225,21 @@ public class SQLTool implements Menuable {
     GridBagLayout gbRPan = new GridBagLayout();
     GridBagConstraints gbcRPan = new GridBagConstraints();
     msgTablePan.setLayout(gbRPan);
-    
+
     qryResult = new JTextArea(6, 50);
     //JScrollPane qryResPan = new JScrollPane(msgTable);
     JScrollPane qryResPan = new JScrollPane(qryResult);
     Uti1.bldConst(gbcRPan, 0, 0, 1, 1, 1, 1, GridBagConstraints.NORTH, GridBagConstraints.BOTH);
     gbRPan.setConstraints(qryResPan, gbcRPan);
-    msgTablePan.add(qryResPan); 
+    msgTablePan.add(qryResPan);
     qryResult.setEditable(false);
-    
+
     qryTablePan = new JPanel();
     sp1.add(qryTablePan);
     qryTablePan.setBorder(BorderFactory.createTitledBorder(" "
     		+ Jedecma.localMessagesBundle.getString("LAST_CMDS")
     		+ " "));
-    
+
     GridBagLayout gbDPan = new GridBagLayout();
     GridBagConstraints gbcDPan = new GridBagConstraints();
     qryTablePan.setLayout(gbDPan);
@@ -223,7 +253,7 @@ public class SQLTool implements Menuable {
     JScrollPane doneQryPan = new JScrollPane(qryTable);
     Uti1.bldConst(gbcDPan, 0, 0, 1, 1, 1, 1, GridBagConstraints.NORTH, GridBagConstraints.BOTH);
     gbDPan.setConstraints(doneQryPan, gbcDPan);
-    qryTablePan.add(doneQryPan); 
+    qryTablePan.add(doneQryPan);
     SelectionListener listener = new SelectionListener(qryTable);
     qryTable.getSelectionModel().addListSelectionListener(listener);
     qryTable.getColumnModel().getSelectionModel().addListSelectionListener(listener);
@@ -233,7 +263,7 @@ public class SQLTool implements Menuable {
     GridBagConstraints gbcDmPan = new GridBagConstraints();
     dmpPan.setLayout(gbDmPan);
     tabPan.addTab(Jedecma.localMessagesBundle.getString("TABLE_DUMP"), dmpPan);
-    
+
     {
     MyJlabel lab = new MyJlabel("Table");
     Uti1.bldConst(gbcDmPan, 0, 0, 3, 2, 1, 1);
@@ -246,59 +276,60 @@ public class SQLTool implements Menuable {
     		// "TBLCCDB",
     		"DIAGTXT",
     		"EDECAN",
-    		"EDECMA", 
-    		"ECOIMG",},"");    
-    
+    		"EDECMA",
+    		"ECOIMG",},"");
+
     Uti1.bldConst(gbcDmPan, 3, 0, 6, 1, 1, 0);
     gbDmPan.setConstraints(tblCmb, gbcDmPan);
     dmpPan.add(tblCmb);
-    }   
-  
+    }
+
     {
     	  MyJlabel lab = new MyJlabel(Jedecma.localMessagesBundle.getString("DATE_START"));
     	  Uti1.bldConst(gbcDmPan, 0, 1, 3, 1, 0, 0);
     	  gbDmPan.setConstraints(lab, gbcDmPan);
     	  dmpPan.add(lab);
-    	  dateFrom = new MyJTextField (10, "", new float[]{}, 6);    
+    	  dateFrom = new MyJTextField (10, "", new float[]{}, 6);
     	  dateFrom.addFocusListener(new CtrTextField());
     	  Uti1.bldConst(gbcDmPan, 4, 1, 3, 1, 0, 0);
     	  gbDmPan.setConstraints(dateFrom, gbcDmPan);
     	  dmpPan.add(dateFrom);
     }
-    
+
     {
   	  MyJlabel lab = new MyJlabel(Jedecma.localMessagesBundle.getString("DATE_END"));
   	  Uti1.bldConst(gbcDmPan, 7, 1, 3, 1, 0, 0);
   	  gbDmPan.setConstraints(lab, gbcDmPan);
   	  dmpPan.add(lab);
-  	  dateTo = new MyJTextField (10, "", new float[]{}, 6);    
+  	  dateTo = new MyJTextField (10, "", new float[]{}, 6);
   	  dateTo.addFocusListener(new CtrTextField());
   	  Uti1.bldConst(gbcDmPan, 10, 1, 3, 1, 0, 0);
   	  gbDmPan.setConstraints(dateTo, gbcDmPan);
   	  dmpPan.add(dateTo);
   }
-    
+
     dmpBut = new JButton("dump");
     dmpBut.setMnemonic(KeyEvent.VK_D);
     dmpBut.addActionListener(new ActionListener() {
-      public void actionPerformed(ActionEvent e) {
+      @Override
+	public void actionPerformed(ActionEvent e) {
           dmpTables(tblCmb.getInpValue());
-      }      
+      }
     });
     Uti1.bldConst(gbcDmPan, 13, 0, 3, 1, 0, 0);
     gbDmPan.setConstraints(dmpBut, gbcDmPan);
     dmpPan.add(dmpBut);
-    
+
     GridBagLayout gb = new GridBagLayout();
     GridBagConstraints gbc = new GridBagConstraints();
-  
+
     Uti1.bldConst(gbc, 0, 0, 1, 1, 1, 1, GridBagConstraints.NORTH, GridBagConstraints.BOTH);
     gb.setConstraints(mainPan, gbc);
     Jedecma.mainPan.setLayout(gb);
     Jedecma.mainPan.add(mainPan);
 
     loadDoneQry();
- 
+
     Jedecma.mf.pack();
     Jedecma.mf.setVisible(true);
   }
@@ -356,14 +387,14 @@ public class SQLTool implements Menuable {
   public int doQuery(String qs) {
     int status = -1;
     String q = qs.trim();
-    if (q.length()>0) { 
+    if (q.length()>0) {
       ResultSet resultSet = null;
-      int rc = 0; 
-      Connection connection = Jedecma.dbmgr.connection;
-      Statement statement = Jedecma.dbmgr.statement;
+      int rc = 0;
+      Connection connection = JDBCMgr.connection;
+      Statement statement = JDBCMgr.statement;
       try {
 	logMessage(q);
-        if (statement.execute(q)) { 
+        if (statement.execute(q)) {
 	  resultSet = statement.getResultSet();
 	  ResultSetMetaData md = resultSet.getMetaData();
           int columnCount =  md.getColumnCount();
@@ -378,12 +409,12 @@ public class SQLTool implements Menuable {
 	     if (o == null) { s = "null"; }
 	       else { s = o.toString(); }
 	       nextRow += s;
-		if (i < columnCount ) { nextRow += " "; } 
+		if (i < columnCount ) { nextRow += " "; }
 	     }
 	     logMessage(nextRow);
 	     if (rc >= 100) {
-	       logMessage(Jedecma.localMessagesBundle.getString("LIST_TOO_LONG")); 
-	       inLoop = false; 
+	       logMessage(Jedecma.localMessagesBundle.getString("LIST_TOO_LONG"));
+	       inLoop = false;
 	     }
 	  }
 	  status = rc;
@@ -415,25 +446,36 @@ public class SQLTool implements Menuable {
         String line = "";
 	int rc = 0;
 	logMessage("file: " + inputFile);
-        while ((line = in.readLine()) != null) { 
-	  recNo++;
-	  if ((recNo >= rec0 || rec0 <= 0) && (recNo <= rec1 || rec1 <= 0)) {
-	    rc = doQuery(line);
-	    if (rc < 0 ) {
-	      logMessage("rec. " + recNo + " "
-	    	+ Jedecma.localMessagesBundle.getString("QUERY_ERROR")); 
-	      if (breakOnError) { continue; }
-	    } else { rows++; }
-	  }
+    while ((line = in.readLine()) != null) {
+      line = line.trim();
+      if ( line.length() > 0 ) {
+        String tmps;
+        tmps = line.substring(0,2);
+        if (! tmps.equals("--") ) {
+    	  tmps = line.substring(line.length() -1);
+    	  if ( tmps.equals(";") ) {
+    	    line = line.substring(0, line.length() -1);
+    	  }
+	      recNo++;
+	      if ((recNo >= rec0 || rec0 <= 0) && (recNo <= rec1 || rec1 <= 0)) {
+	        rc = doQuery(line);
+	        if (rc < 0 ) {
+	          logMessage("rec. " + recNo + " "
+	    	  + Jedecma.localMessagesBundle.getString("QUERY_ERROR"));
+	          if (breakOnError) { continue; }
+	        } else { rows++; }
+	      }
         }
-        in.close();
-	logMessage(rows + " " + 
+      }
+    }
+    in.close();
+	logMessage(rows + " " +
 			Jedecma.localMessagesBundle.getString("EXECUTED_CMDS"));
       } catch (IOException ie) {
         logMessage(ie.toString());
-      }     
+      }
     }
-    return (rows);       
+    return (rows);
   }
 
   public String showTables() {
@@ -449,14 +491,15 @@ public class SQLTool implements Menuable {
 		  		"WHERE TABLE_TYPE = 'BASE TABLE'");
 	  } */
 	  return ("");
-  }  
-  
+  }
+
   public class QryTableModel extends DefaultTableModel {
     /**
-	 * 
+	 *
 	 */
 	private static final long serialVersionUID = 1L;
 
+	@Override
 	public boolean isCellEditable(int row, int col) {
       return false;
     }
@@ -464,38 +507,40 @@ public class SQLTool implements Menuable {
 
     public class SelectionListener implements ListSelectionListener {
         JTable table;
-    
+
         SelectionListener(JTable table) {
             this.table = table;
         }
-        public void valueChanged(ListSelectionEvent e) {
+        @Override
+		public void valueChanged(ListSelectionEvent e) {
 	    int rows = table.getRowCount();
             int r = table.getSelectedRow();
             int c = table.getSelectedColumn();
-	    	    
+
             if (e.getSource() == table.getSelectionModel()
                   && table.getRowSelectionAllowed()) {
                 int first = e.getFirstIndex();
                 int last = e.getLastIndex();
-		
-		if ( (rows > 0) && (r != -1) && !e.getValueIsAdjusting()) 
+
+		if ( (rows > 0) && (r != -1) && !e.getValueIsAdjusting())
                 {
 		  // n.b.: vengono considerati i valori in tabella e non sul DB!
 		  qry.setText((String) table.getModel().getValueAt(r, 0));
-		} 
-	
+		}
+
             } else if (e.getSource()
                    == table.getColumnModel().getSelectionModel()
                    && table.getColumnSelectionAllowed() ){
                 int first = e.getFirstIndex();
                 int last = e.getLastIndex();
             }
-    
+
         }
     }
 
   class MyFileFilter extends javax.swing.filechooser.FileFilter {
-    public boolean accept(File f) {
+    @Override
+	public boolean accept(File f) {
       if (f.isDirectory()) {
         return true;
       }
@@ -513,7 +558,8 @@ public class SQLTool implements Menuable {
       }
       return false;
     }
-    public String getDescription() {
+    @Override
+	public String getDescription() {
       return "ascii";
     }
   }
@@ -523,7 +569,8 @@ public class SQLTool implements Menuable {
 	  final String msg;
 	  msg = m;
   javax.swing.SwingUtilities.invokeLater(new Runnable() {
-      public void run() {
+      @Override
+	public void run() {
     	  //System.out.println("in run: " + msg);
     	  qryResult.append(msg);
           qryResult.append("\n");
@@ -531,15 +578,16 @@ public class SQLTool implements Menuable {
       }
   });
   }
-  
+
   void dmpTables(String tables) {
 	  dmpBut.setEnabled(false);
 	  System.out.println("dumping table: " + tables);
-	  
+
 		if (tables.equals("TBLPROF") || tables.equals("ALL")) {
 
 			javax.swing.SwingUtilities.invokeLater(new Runnable() {
 
+				@Override
 				public void run() {
 
 					ResultSet rSet;
@@ -581,11 +629,12 @@ public class SQLTool implements Menuable {
 			}); // fine runnable
 
 		} // fine if TBLPROF
-		
+
 		if (tables.equals("ECOIMG") || tables.equals("ALL")) {
 
 			javax.swing.SwingUtilities.invokeLater(new Runnable() {
 
+				@Override
 				public void run() {
 
 					ResultSet rSet;
@@ -613,7 +662,7 @@ public class SQLTool implements Menuable {
 								q += "null";
 							}
 
-							q += ", " + String.valueOf(rSet.getInt("examnr")) 
+							q += ", " + String.valueOf(rSet.getInt("examnr"))
 									+ ", '" + Uti1.escape(rSet.getString("note")) + "'"
 									+ ", '" + Uti1.escape(rSet.getString("basename")) + "'"
 									+ ")";
@@ -639,12 +688,13 @@ public class SQLTool implements Menuable {
 
 			}); // fine runnable
 
-		} // fine if ECOIMG	  
-	  
+		} // fine if ECOIMG
+
 		if (tables.equals("DIAGTXT") || tables.equals("ALL")) {
 
 			javax.swing.SwingUtilities.invokeLater(new Runnable() {
 
+				@Override
 				public void run() {
 
 					ResultSet rSet;
@@ -699,11 +749,12 @@ public class SQLTool implements Menuable {
 			}); // fine runnable
 
 		} // fine if DIAGTXT
-	  
+
 		if (tables.equals("EDECAN") || tables.equals("ALL")) {
 
 			javax.swing.SwingUtilities.invokeLater(new Runnable() {
 
+				@Override
 				public void run() {
 
 					ResultSet rSet;
@@ -807,11 +858,12 @@ public class SQLTool implements Menuable {
 			}); // fine runnable
 
 		} // fine if EDECAN
-	  
+
 		if (tables.equals("EDECMA") || tables.equals("ALL")) {
 
 			javax.swing.SwingUtilities.invokeLater(new Runnable() {
 
+				@Override
 				public void run() {
 
 					ResultSet rSet;
@@ -922,8 +974,8 @@ public class SQLTool implements Menuable {
 							}
 							q += ", ";
 
-							q += "'" + Uti1.escape(rSet.getString("drmamm")) + "'" 
-							        + ", '" + Uti1.escape(rSet.getString("ecbprv")) + "'" 
+							q += "'" + Uti1.escape(rSet.getString("drmamm")) + "'"
+							        + ", '" + Uti1.escape(rSet.getString("ecbprv")) + "'"
 									+ ", '" + Uti1.escape(rSet.getString("mastse")) + "'"
 							        + ", " + rSet.getInt("allatt") + ", "
 									+ rSet.getInt("citeco") + ", "
@@ -1061,9 +1113,9 @@ public class SQLTool implements Menuable {
 			}); // fine runnable
 
 		} // fine if EDECMA
-		
-		
- 	  
+
+
+
 	  //logMessage("dump tables");
 	  dmpBut.setEnabled(true);
   }
@@ -1071,11 +1123,11 @@ public class SQLTool implements Menuable {
 private String dateLim(String q) {
 	String tmpDt = dateFrom.getText();
 	if (tmpDt.length() > 0 ) {
-		q += " AND datupd >= '" + Uti1.date2Ansi(Uti1.string2Date(tmpDt)) + "'"; 
+		q += " AND datupd >= '" + Uti1.date2Ansi(Uti1.string2Date(tmpDt)) + "'";
 	}
 	tmpDt = dateTo.getText();
 	if (tmpDt.length() > 0 ) {
-		q += " AND datupd <= '" + Uti1.date2Ansi(Uti1.string2Date(tmpDt)) + "'"; 
+		q += " AND datupd <= '" + Uti1.date2Ansi(Uti1.string2Date(tmpDt)) + "'";
 	}
 	return q;
 }
@@ -1089,7 +1141,7 @@ private File outName(String bn) {
 	}
 	return f;
 }
-  
-  
+
+
  } // end_of_class SQLTools
-  
+

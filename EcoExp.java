@@ -1,34 +1,45 @@
-/*  
+/*
  * EcoExp.java - exports examinations data to CSV file
- * 
+ *
  * Copyright (c) 2025 Stefano Marchetti
- * 
+ *
  * This file is part of Jedecma - breast ultrasound examinations archiving software
- * 
+ *
  * Jedecma is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- * 
+ *
  * Jedecma is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
  * along with Jedecma.  If not, see <http://www.gnu.org/licenses/>.
- *  
+ *
  */
 
 package jedecma;
 
-import java.awt.*;
-import java.awt.event.*;
+import java.awt.Container;
+import java.awt.Desktop;
+import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.sql.ResultSet;
+import java.sql.SQLException;
 
-import javax.swing.*;
-
-import java.sql.*;
-import java.io.*;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
 
 import au.com.bytecode.opencsv.CSVWriter;
 
@@ -43,6 +54,7 @@ public class EcoExp implements Menuable {
 	public EcoExp() {
 	}
 
+	@Override
 	public void start() {
 		doGui(Jedecma.mainPan);
 
@@ -59,6 +71,7 @@ public class EcoExp implements Menuable {
 		Jedecma.mf.setVisible(true);
 	}
 
+	@Override
 	public void stop() {
 		Jedecma.mainPan.remove(mainPan);
 		Jedecma.mf.repaint();
@@ -158,6 +171,7 @@ public class EcoExp implements Menuable {
 	}
 
 	class QryListener implements ActionListener {
+		@Override
 		public void actionPerformed(ActionEvent e) {
 			butPan.setEnabled(false);
 
@@ -218,12 +232,46 @@ public class EcoExp implements Menuable {
 				e1.printStackTrace();
 			}
 
-			CSVWriter writer = new CSVWriter(sw);
+			CSVWriter writer = new CSVWriter(sw,';');
 
 			try {
-				// writer.writeAll(rSet, false); // no column header
-				writer.writeAll(rSet, true); // column header
+				ColumnNames cn = new ColumnNames();
+				String[] entries = cn.getColNames(rSet);
+				writer.writeNext(entries); // custom column header
+			    writer.writeAll(rSet, false); // no column header
+				//writer.writeAll(rSet, true); // standard column header
 				writer.close();
+
+				Object[] options = { Jedecma.localMessagesBundle.getString("VIEW"), Jedecma.localMessagesBundle.getString("CANCEL") };
+				int n = JOptionPane.showOptionDialog(
+						null,
+						Jedecma.localMessagesBundle.getString("EXPORT_EDECMA_MSG")
+								+ ": " + f,
+						Jedecma.localMessagesBundle.getString("EXPORT_EDECMA"),
+						JOptionPane.WARNING_MESSAGE,
+						JOptionPane.OK_CANCEL_OPTION,
+						null,
+		                options,
+						options[1]
+						);
+				System.out.println("option dialog return value: " + n);
+				switch (n) {
+				case 0:
+					if(Desktop.isDesktopSupported()){
+						try{
+							System.out.println("launching the associated application to open the file");
+							Desktop.getDesktop().open(f); // opens file with spreadsheet
+						} catch (Exception de) {
+							System.out.println("unable to open file");
+						}
+					} else {
+						System.out.println("unable to launch the associated application to open the file");
+					}
+					break;
+				default:
+					break;
+				}
+
 			} catch (IOException ex) {
 				System.err.println(ex);
 				Uti1.error("file IO error", true);
@@ -232,12 +280,6 @@ public class EcoExp implements Menuable {
 				Uti1.error("SQL error", true);
 
 			}
-
-			JOptionPane.showMessageDialog(null,
-					Jedecma.localMessagesBundle.getString("EXPORT_EDECMA_MSG")
-							+ ": " + f,
-					Jedecma.localMessagesBundle.getString("EXPORT_EDECMA"),
-					JOptionPane.INFORMATION_MESSAGE);
 
 			butPan.setEnabled(true);
 

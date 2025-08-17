@@ -1,23 +1,23 @@
-/*  
+/*
  * UsersMgr.java - users management
- * 
+ *
  * Copyright (c) 2025 Stefano Marchetti
- * 
+ *
  * This file is part of Jedecma - breast ultrasound examinations archiving software
- * 
+ *
  * Jedecma is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- * 
+ *
  * Jedecma is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
  * along with Jedecma.  If not, see <http://www.gnu.org/licenses/>.
- *  
+ *
 */
 
 package jedecma;
@@ -38,6 +38,7 @@ import java.sql.ResultSet;
 import java.sql.SQLException;
 import java.util.Iterator;
 import java.util.Vector;
+
 import javax.swing.BorderFactory;
 import javax.swing.BoxLayout;
 import javax.swing.JButton;
@@ -59,7 +60,7 @@ public class UsersMgr extends JDialog {
 	private JPasswordField userPass;
 	private MyJComboBox userPr;
 	private JList userList;
-	private Vector<String> users = new Vector<String>();
+	private Vector<String> users = new Vector<>();
 
 	public UsersMgr() {
 		super(Jedecma.mf, Jedecma.localMessagesBundle.getString("USERS_MANAGEMENT"),
@@ -76,7 +77,7 @@ public class UsersMgr extends JDialog {
 							+ Jedecma.user.userid);
 			try {
 				while (resultSet.next()) {
-					String s = (String) resultSet.getString("username");
+					String s = resultSet.getString("username");
 					users.add(s.trim());
 				}
 			} catch (SQLException ex) {
@@ -88,6 +89,7 @@ public class UsersMgr extends JDialog {
 
 			{
 				MouseListener mouseListener = new MouseAdapter() {
+					@Override
 					public void mouseClicked(MouseEvent mouseEvent) {
 						JList theList = (JList) mouseEvent.getSource();
 						if (mouseEvent.getClickCount() == 1) {
@@ -107,9 +109,9 @@ public class UsersMgr extends JDialog {
 
 								try {
 									while (resultSet.next()) {
-										uPass = (String) resultSet
+										uPass = resultSet
 												.getString("userpw");
-										String p = (String) resultSet
+										String p = resultSet
 												.getString("userpr");
 										if (p.equals("1")) {
 											iPr = 1;
@@ -181,9 +183,9 @@ public class UsersMgr extends JDialog {
 				gbUPan.setConstraints(lab, gbcUPan);
 				userPan.add(lab);
     			userPr = new MyJComboBox(new String[] {
-						"0=" + Jedecma.localMessagesBundle.getString("CB_NO"), 
+						"0=" + Jedecma.localMessagesBundle.getString("CB_NO"),
 						"1=" + Jedecma.localMessagesBundle.getString("CB_YES")
-						}, String.valueOf(0));    
+						}, String.valueOf(0));
 				Uti1.bldConst(gbcUPan, 5, 2, 5, 1, 0, 1,
 						GridBagConstraints.NORTH, GridBagConstraints.BOTH);
 				gbUPan.setConstraints(userPr, gbcUPan);
@@ -212,6 +214,7 @@ public class UsersMgr extends JDialog {
 			getContentPane().add(mainPan, BorderLayout.CENTER);
 
 			addWindowListener(new WindowAdapter() {
+				@Override
 				public void windowClosing(WindowEvent e) {
 					// rimuove lock
 					MyLock
@@ -235,7 +238,7 @@ public class UsersMgr extends JDialog {
 		String name = c;
 
 		for (Iterator<String> i = users.iterator(); i.hasNext();) {
-			String item = (String) i.next();
+			String item = i.next();
 			if (item.equals(name)) {
 				return true;
 			}
@@ -245,6 +248,7 @@ public class UsersMgr extends JDialog {
 
 	void refreshGui() {
 		javax.swing.SwingUtilities.invokeLater(new Runnable() {
+			@Override
 			public void run() {
 				updateLists();
 				repaint();
@@ -260,6 +264,7 @@ public class UsersMgr extends JDialog {
 		OkListener() {
 		}
 
+		@Override
 		public void actionPerformed(ActionEvent e) {
 			okBut.setEnabled(false);
 			delBut.setEnabled(false);
@@ -267,8 +272,8 @@ public class UsersMgr extends JDialog {
 			String pwString = "";
 			{
 				char[] input = userPass.getPassword();
-				for (int i = 0; i < input.length; i++) {
-					pwString += input[i];
+				for (char element : input) {
+					pwString += element;
 				}
 			}
 			pwString = pwString.trim();
@@ -332,6 +337,7 @@ public class UsersMgr extends JDialog {
 	}
 
 	class DelListener implements ActionListener {
+		@Override
 		public void actionPerformed(ActionEvent e) {
 			delBut.setEnabled(false);
 			okBut.setEnabled(false);
@@ -352,7 +358,7 @@ public class UsersMgr extends JDialog {
 									.getString("INS_UPD_FAILURE"), true);
 
 				} else {
-					users.removeElement((Object) uName);
+					users.removeElement(uName);
 				}
 			}
 			userName.setText("");

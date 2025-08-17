@@ -1,23 +1,23 @@
-/*  
+/*
  * Config.java - configuration options management
- * 
+ *
  * Copyright (c) 2025 Stefano Marchetti
- * 
+ *
  * This file is part of Jedecma - breast ultrasound examinations archiving software
- * 
+ *
  * Jedecma is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- * 
+ *
  * Jedecma is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
  * along with Jedecma.  If not, see <http://www.gnu.org/licenses/>.
- *  
+ *
  */
 
 package jedecma;
@@ -36,6 +36,7 @@ import java.io.FileOutputStream;
 import java.io.FilenameFilter;
 import java.io.IOException;
 import java.util.Properties;
+
 import javax.swing.JButton;
 import javax.swing.JFileChooser;
 import javax.swing.JOptionPane;
@@ -43,6 +44,7 @@ import javax.swing.JPanel;
 import javax.swing.JPasswordField;
 import javax.swing.JTabbedPane;
 import javax.swing.JTextField;
+import javax.swing.SwingConstants;
 
 public class Config implements Menuable {
 	private JPanel mainPan, tab1, tab2, tab3, tab4, tab5, butPan;
@@ -65,6 +67,7 @@ public class Config implements Menuable {
 	public Config() {
 	}
 
+	@Override
 	public void stop() {
 		// rimuove lock
 		if (Jedecma.user != null) {
@@ -76,6 +79,7 @@ public class Config implements Menuable {
 		Jedecma.mf.repaint();
 	}
 
+	@Override
 	public void start() {
 
 		// lock della tabella
@@ -119,7 +123,7 @@ public class Config implements Menuable {
 		GridBagConstraints gbcMPan = new GridBagConstraints();
 		mainPan.setLayout(gbMPan);
 
-		tabPan = new JTabbedPane(JTabbedPane.TOP);
+		tabPan = new JTabbedPane(SwingConstants.TOP);
 		Uti1.bldConst(gbcMPan, 0, 0, 1, 10, 1, 1, GridBagConstraints.NORTH,
 				GridBagConstraints.BOTH);
 		gbMPan.setConstraints(tabPan, gbcMPan);
@@ -139,6 +143,7 @@ public class Config implements Menuable {
 			tab1.add(lab);
 			lang = new MyJComboBox(getLangProps(), getLang());
 			lang.addActionListener(new ActionListener() {
+				@Override
 				public void actionPerformed(ActionEvent e) {
 					setLang();
 				}
@@ -163,12 +168,14 @@ public class Config implements Menuable {
 					Jedecma.param.getProperty("jlabel_font"), new float[] {}, 0);
 			labFnt.addFocusListener(new CtrTextField());
 			labFnt.addFocusListener(new FocusListener() {
+				@Override
 				public void focusGained(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
 					}
 				}
 
+				@Override
 				public void focusLost(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
@@ -185,6 +192,7 @@ public class Config implements Menuable {
 			labFntBut = new JButton(
 					Jedecma.localMessagesBundle.getString("SEARCH"));
 			labFntBut.addActionListener(new ActionListener() {
+				@Override
 				public void actionPerformed(ActionEvent e) {
 					okBut.setEnabled(false);
 
@@ -215,12 +223,14 @@ public class Config implements Menuable {
 					new float[] {}, 0);
 			txfFnt.addFocusListener(new CtrTextField());
 			txfFnt.addFocusListener(new FocusListener() {
+				@Override
 				public void focusGained(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
 					}
 				}
 
+				@Override
 				public void focusLost(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
@@ -237,6 +247,7 @@ public class Config implements Menuable {
 			txfFntBut = new JButton(
 					Jedecma.localMessagesBundle.getString("SEARCH"));
 			txfFntBut.addActionListener(new ActionListener() {
+				@Override
 				public void actionPerformed(ActionEvent e) {
 					okBut.setEnabled(false);
 					MyFntSel fs = new MyFntSel();
@@ -265,12 +276,14 @@ public class Config implements Menuable {
 					new float[] {}, 0);
 			txaFnt.addFocusListener(new CtrTextField());
 			txaFnt.addFocusListener(new FocusListener() {
+				@Override
 				public void focusGained(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
 					}
 				}
 
+				@Override
 				public void focusLost(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
@@ -287,6 +300,7 @@ public class Config implements Menuable {
 			txaFntBut = new JButton(
 					Jedecma.localMessagesBundle.getString("SEARCH"));
 			txaFntBut.addActionListener(new ActionListener() {
+				@Override
 				public void actionPerformed(ActionEvent e) {
 					okBut.setEnabled(false);
 
@@ -316,12 +330,14 @@ public class Config implements Menuable {
 					new float[] {}, 0);
 			boxFnt.addFocusListener(new CtrTextField());
 			boxFnt.addFocusListener(new FocusListener() {
+				@Override
 				public void focusGained(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
 					}
 				}
 
+				@Override
 				public void focusLost(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
@@ -338,6 +354,7 @@ public class Config implements Menuable {
 			boxFntBut = new JButton(
 					Jedecma.localMessagesBundle.getString("SEARCH"));
 			boxFntBut.addActionListener(new ActionListener() {
+				@Override
 				public void actionPerformed(ActionEvent e) {
 					okBut.setEnabled(false);
 
@@ -366,12 +383,14 @@ public class Config implements Menuable {
 					new float[] {}, 0);
 			splash.addFocusListener(new CtrTextField());
 			splash.addFocusListener(new FocusListener() {
+				@Override
 				public void focusGained(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
 					}
 				}
 
+				@Override
 				public void focusLost(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
@@ -388,6 +407,7 @@ public class Config implements Menuable {
 			splashBrowseBut = new JButton(
 					Jedecma.localMessagesBundle.getString("BROWSE"));
 			splashBrowseBut.addActionListener(new ActionListener() {
+				@Override
 				public void actionPerformed(ActionEvent e) {
 					splashBrowseBut.setEnabled(false);
 					fc.addChoosableFileFilter(new MyFileFilter());
@@ -421,12 +441,14 @@ public class Config implements Menuable {
 			textOffs = new MyJComboBox(new String[] { "1", "2", "3", "4", "5",
 					"6" }, String.valueOf(getTextOffs()));
 			textOffs.addFocusListener(new FocusListener() {
+				@Override
 				public void focusGained(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
 					}
 				}
 
+				@Override
 				public void focusLost(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
@@ -450,12 +472,14 @@ public class Config implements Menuable {
 					new float[] {}, 0);
 			drName.addFocusListener(new CtrTextField());
 			drName.addFocusListener(new FocusListener() {
+				@Override
 				public void focusGained(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
 					}
 				}
 
+				@Override
 				public void focusLost(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
@@ -478,12 +502,14 @@ public class Config implements Menuable {
 					new float[] {}, 0);
 			logo1.addFocusListener(new CtrTextField());
 			logo1.addFocusListener(new FocusListener() {
+				@Override
 				public void focusGained(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
 					}
 				}
 
+				@Override
 				public void focusLost(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
@@ -500,6 +526,7 @@ public class Config implements Menuable {
 			logo1BrowseBut = new JButton(
 					Jedecma.localMessagesBundle.getString("BROWSE"));
 			logo1BrowseBut.addActionListener(new ActionListener() {
+				@Override
 				public void actionPerformed(ActionEvent e) {
 					logo1BrowseBut.setEnabled(false);
 					fc.addChoosableFileFilter(new MyFileFilter());
@@ -528,12 +555,14 @@ public class Config implements Menuable {
 					new float[] {}, 0);
 			logo2.addFocusListener(new CtrTextField());
 			logo2.addFocusListener(new FocusListener() {
+				@Override
 				public void focusGained(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
 					}
 				}
 
+				@Override
 				public void focusLost(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
@@ -550,6 +579,7 @@ public class Config implements Menuable {
 			logo2BrowseBut = new JButton(
 					Jedecma.localMessagesBundle.getString("BROWSE"));
 			logo2BrowseBut.addActionListener(new ActionListener() {
+				@Override
 				public void actionPerformed(ActionEvent e) {
 					logo2BrowseBut.setEnabled(false);
 					fc.addChoosableFileFilter(new MyFileFilter());
@@ -577,12 +607,14 @@ public class Config implements Menuable {
 					Jedecma.param.getProperty("label_font"), new float[] {}, 0);
 			repLabFnt.addFocusListener(new CtrTextField());
 			repLabFnt.addFocusListener(new FocusListener() {
+				@Override
 				public void focusGained(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
 					}
 				}
 
+				@Override
 				public void focusLost(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
@@ -599,6 +631,7 @@ public class Config implements Menuable {
 			repLabFntBut = new JButton(
 					Jedecma.localMessagesBundle.getString("SEARCH"));
 			repLabFntBut.addActionListener(new ActionListener() {
+				@Override
 				public void actionPerformed(ActionEvent e) {
 					okBut.setEnabled(false);
 					MyFntSel fs = new MyFntSel();
@@ -627,12 +660,14 @@ public class Config implements Menuable {
 					Jedecma.param.getProperty("data_font"), new float[] {}, 0);
 			repDatFnt.addFocusListener(new CtrTextField());
 			repDatFnt.addFocusListener(new FocusListener() {
+				@Override
 				public void focusGained(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
 					}
 				}
 
+				@Override
 				public void focusLost(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
@@ -649,6 +684,7 @@ public class Config implements Menuable {
 			repDatFntBut = new JButton(
 					Jedecma.localMessagesBundle.getString("SEARCH"));
 			repDatFntBut.addActionListener(new ActionListener() {
+				@Override
 				public void actionPerformed(ActionEvent e) {
 					okBut.setEnabled(false);
 					MyFntSel fs = new MyFntSel();
@@ -677,12 +713,14 @@ public class Config implements Menuable {
 					Jedecma.param.getProperty("diag_font"), new float[] {}, 0);
 			repDgnFnt.addFocusListener(new CtrTextField());
 			repDgnFnt.addFocusListener(new FocusListener() {
+				@Override
 				public void focusGained(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
 					}
 				}
 
+				@Override
 				public void focusLost(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
@@ -699,6 +737,7 @@ public class Config implements Menuable {
 			repDgnFntBut = new JButton(
 					Jedecma.localMessagesBundle.getString("SEARCH"));
 			repDgnFntBut.addActionListener(new ActionListener() {
+				@Override
 				public void actionPerformed(ActionEvent e) {
 					okBut.setEnabled(false);
 					MyFntSel fs = new MyFntSel();
@@ -735,12 +774,14 @@ public class Config implements Menuable {
 					"1=" + "MYSQL", }, String.valueOf(Jedecma.param
 					.getProperty("dbtype")));
 			dbType.addFocusListener(new FocusListener() {
+				@Override
 				public void focusGained(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
 					}
 				}
 
+				@Override
 				public void focusLost(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
@@ -764,12 +805,14 @@ public class Config implements Menuable {
 					Jedecma.param.getProperty("dbname"), new float[] {}, 0);
 			hostAddrFld.addFocusListener(new CtrTextField());
 			hostAddrFld.addFocusListener(new FocusListener() {
+				@Override
 				public void focusGained(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
 					}
 				}
 
+				@Override
 				public void focusLost(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
@@ -793,12 +836,14 @@ public class Config implements Menuable {
 					Jedecma.param.getProperty("jdbcdriver"), new float[] {}, 0);
 			jdbcDriverFld.addFocusListener(new CtrTextField());
 			jdbcDriverFld.addFocusListener(new FocusListener() {
+				@Override
 				public void focusGained(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
 					}
 				}
 
+				@Override
 				public void focusLost(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
@@ -823,12 +868,14 @@ public class Config implements Menuable {
 					new float[] {}, 0);
 			userFld.addFocusListener(new CtrTextField());
 			userFld.addFocusListener(new FocusListener() {
+				@Override
 				public void focusGained(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
 					}
 				}
 
+				@Override
 				public void focusLost(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
@@ -852,12 +899,14 @@ public class Config implements Menuable {
 			passFld = new JPasswordField(30);
 			passFld.setText(Base64.decode(Jedecma.param.getProperty("dbpass")));
 			passFld.addFocusListener(new FocusListener() {
+				@Override
 				public void focusGained(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
 					}
 				}
 
+				@Override
 				public void focusLost(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
@@ -888,12 +937,14 @@ public class Config implements Menuable {
 					Jedecma.param.getProperty("imgtmp"), new float[] {}, 0);
 			srcPath.addFocusListener(new CtrTextField());
 			srcPath.addFocusListener(new FocusListener() {
+				@Override
 				public void focusGained(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
 					}
 				}
 
+				@Override
 				public void focusLost(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
@@ -917,12 +968,14 @@ public class Config implements Menuable {
 					Jedecma.param.getProperty("imgpath"), new float[] {}, 0);
 			imgPath.addFocusListener(new CtrTextField());
 			imgPath.addFocusListener(new FocusListener() {
+				@Override
 				public void focusGained(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
 					}
 				}
 
+				@Override
 				public void focusLost(FocusEvent evt) {
 					if (evt.isTemporary()) {
 						return;
@@ -946,6 +999,7 @@ public class Config implements Menuable {
 		butPan.add(okBut);
 
 		okBut.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				okBut.setEnabled(false);
 				String parmfile = "jedecma.prm";
@@ -1059,8 +1113,8 @@ public class Config implements Menuable {
 		String pwString = "";
 		{
 			char[] input = passFld.getPassword();
-			for (int i = 0; i < input.length; i++) {
-				pwString += input[i];
+			for (char element : input) {
+				pwString += element;
 			}
 		}
 		props.put("dbpass", Base64.encode(pwString));
@@ -1084,9 +1138,9 @@ public class Config implements Menuable {
 		String lang_id = "";
 		int index = 0;
 		list[index] = "en_US"; // default
-		for (int i = 0; i < listOfFiles.length; i++) {
-			if (listOfFiles[i].isFile()) {
-				String name = listOfFiles[i].getName();
+		for (File listOfFile : listOfFiles) {
+			if (listOfFile.isFile()) {
+				String name = listOfFile.getName();
 				if (!name.equals("Messages.properties")) {
 					lang_id = name.substring(9, 14);
 					index++;
@@ -1099,6 +1153,7 @@ public class Config implements Menuable {
 } // end Config class
 
 class MyFileFilter extends javax.swing.filechooser.FileFilter {
+	@Override
 	public boolean accept(File f) {
 		if (f.isDirectory()) {
 			return true;
@@ -1116,6 +1171,7 @@ class MyFileFilter extends javax.swing.filechooser.FileFilter {
 		return false;
 	}
 
+	@Override
 	public String getDescription() {
 		return "images";
 	}
@@ -1123,6 +1179,7 @@ class MyFileFilter extends javax.swing.filechooser.FileFilter {
 }
 
 class LangFilenameFilter implements FilenameFilter {
+	@Override
 	public boolean accept(File dir, String name) {
 		if (name.length() > 8) {
 			String basename = name.substring(0, 8);

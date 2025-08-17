@@ -1,56 +1,82 @@
-/*  
+/*
  * ProfTable.java - job list magagement
- * 
+ *
  * Copyright (c) 2025 Stefano Marchetti
- * 
+ *
  * This file is part of Jedecma - breast ultrasound examinations archiving software
- * 
+ *
  * Jedecma is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- * 
+ *
  * Jedecma is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
  * along with Jedecma.  If not, see <http://www.gnu.org/licenses/>.
- *  
+ *
 */
 
 package jedecma;
 
-import java.awt.*;
-import java.awt.event.*;
-import javax.swing.*;
-import javax.swing.event.*;
-import javax.swing.text.*;
-import javax.swing.table.*;
-import java.sql.*;
+import java.awt.BorderLayout;
+import java.awt.Component;
+import java.awt.Dimension;
+import java.awt.FlowLayout;
+import java.awt.Toolkit;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.FocusEvent;
+import java.awt.event.FocusListener;
+import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
 import java.util.Vector;
 
-public class ProfTable extends JDialog {   
-  
+import javax.swing.AbstractCellEditor;
+import javax.swing.BorderFactory;
+import javax.swing.BoxLayout;
+import javax.swing.JButton;
+import javax.swing.JComponent;
+import javax.swing.JDialog;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.JTextField;
+import javax.swing.ListSelectionModel;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableCellEditor;
+import javax.swing.table.TableColumn;
+import javax.swing.text.JTextComponent;
+
+public class ProfTable extends JDialog {
+
   /**
-	 * 
+	 *
 	 */
 	private static final long serialVersionUID = 1L;
 private static final String delString = Jedecma.localMessagesBundle.getString("DELETE");
   private static final String newString = Jedecma.localMessagesBundle.getString("NEW");
   private static final String lockCode = "TBLPROF";
-  private JButton delBut, newBut; 
+  private JButton delBut, newBut;
   private JTextField profCod, profDes;
   private ProfTableModel model;
   private final JTable table;
   private Vector rows = new Vector();
-  
+
   public ProfTable() {
     super (Jedecma.mf, Jedecma.localMessagesBundle.getString("JOB_LIST"), true); // E' un JDialog modale!
     model = new ProfTableModel();
     table = new JTable(model);
-    
+
     // lock della tabella
     int lockrv = 0;
     if (Jedecma.user != null) {
@@ -60,7 +86,7 @@ private static final String delString = Jedecma.localMessagesBundle.getString("D
 
     model.addColumn(Jedecma.localMessagesBundle.getString("CODE"));
     model.addColumn(Jedecma.localMessagesBundle.getString("DESC"));
-  
+
     ResultSet resultSet;
     resultSet = Jedecma.dbmgr.executeQuery("SELECT PROFCOD, PROFDES FROM TBLPROF ORDER BY PROFCOD");
     try {
@@ -78,7 +104,7 @@ private static final String delString = Jedecma.localMessagesBundle.getString("D
       System.err.println(ex);
       Uti1.error(Jedecma.localMessagesBundle.getString("SQL_ERROR"), true);
     }
-  
+
     if ( Jedecma.jTableFont != null ) {
       table.setFont(Jedecma.jTableFont);
     }
@@ -97,27 +123,27 @@ private static final String delString = Jedecma.localMessagesBundle.getString("D
     column.setCellEditor(new ProfTableCellEditor());
 
     JScrollPane scrollPan = new JScrollPane(table);
-    
+
     JPanel mainPan = new JPanel();
     mainPan.setLayout(new BoxLayout(mainPan,BoxLayout.Y_AXIS));
     mainPan.add(scrollPan, BorderLayout.CENTER);
-  
+
     JPanel butPan = new JPanel();
     butPan.setLayout(new FlowLayout(FlowLayout.RIGHT));
-    butPan.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));  
-  
+    butPan.setBorder(BorderFactory.createEmptyBorder(0, 10, 0, 10));
+
     profCod = new JTextField(4);
     profCod.setDocument(new FixedSizePlainDocument(4));
     profCod.setText("");
     profCod.addFocusListener(new focusListener());
     butPan.add(profCod);
-  
+
     profDes = new JTextField(30);
     profDes.setDocument(new FixedSizePlainDocument(30));
     profDes.setText("");
     profDes.addFocusListener(new focusListener());
     butPan.add(profDes);
- 
+
     delBut = new JButton(delString);
     delBut.setMnemonic(KeyEvent.VK_L);
     delBut.addActionListener(new DelListener());
@@ -133,29 +159,30 @@ private static final String delString = Jedecma.localMessagesBundle.getString("D
     butPan.add(newBut);
 
     mainPan.add(butPan, BorderLayout.SOUTH);
-  
+
     getContentPane().add(mainPan, BorderLayout.CENTER);
- 
+
     addWindowListener(new WindowAdapter() {
-      public void windowClosing(WindowEvent e) { 
+      @Override
+	public void windowClosing(WindowEvent e) {
       // rimuove lock
-        if (Jedecma.user != null) {  
+        if (Jedecma.user != null) {
            MyLock.delLock(Jedecma.dbmgr, lockCode, Jedecma.user.userid);
         }
       }
     });
-    
+
     //setResizable(false);
     pack();
     setVisible(true);
     } else {
       Uti1.error(
-    		  Jedecma.localMessagesBundle.getString("JOB_LIST") 
-    		  + " " + Jedecma.localMessagesBundle.getString("IN_USE") 
-              + " (" + lockrv + ")", false); 
+    		  Jedecma.localMessagesBundle.getString("JOB_LIST")
+    		  + " " + Jedecma.localMessagesBundle.getString("IN_USE")
+              + " (" + lockrv + ")", false);
     }
   }
-   
+
   public String getProfDes(String c) {
     String cod = c;
     String des = "";
@@ -173,25 +200,27 @@ private static final String delString = Jedecma.localMessagesBundle.getString("D
     }
     if (i > 0) {
       return des;
-    } 
+    }
     return null;
   }
-   
+
    public class ProfTableModel extends DefaultTableModel {
-	
-        public boolean isCellEditable(int row, int col) {
+
+        @Override
+		public boolean isCellEditable(int row, int col) {
             if (col < 1) {
                 return false;
             } else {
                 return true;
             }
         }
-	
-        public void setValueAt(Object v, int r, int c) {
+
+        @Override
+		public void setValueAt(Object v, int r, int c) {
 	  Object value = v;
 	  int row = r;
 	  int column = c;
-          super.setValueAt(value, row, column); 
+          super.setValueAt(value, row, column);
 	  String cod = (String)table.getModel().getValueAt(row, 0);
 	  String des = (String)table.getModel().getValueAt(row, 1);
 	  int rc = Jedecma.dbmgr.executeUpdate("UPDATE TBLPROF SET PROFDES = '" + Uti1.escape(des) + "' WHERE PROFCOD = '" + Uti1.escape(cod) + "'");
@@ -200,14 +229,15 @@ private static final String delString = Jedecma.localMessagesBundle.getString("D
 	  }
      }
    }
-   
+
    public class ProfTableCellEditor extends AbstractCellEditor implements TableCellEditor {
         // This is the component that will handle the editing of the
         // cell value
         JComponent component = new JTextField();
-    
+
         // This method is called when a cell value is edited by the user.
-        public Component getTableCellEditorComponent(JTable table, Object value,
+        @Override
+		public Component getTableCellEditorComponent(JTable table, Object value,
                 boolean isSelected, int rowIndex, int vColIndex) {
             // 'value' is value contained in the cell located at
             // (rowIndex, vColIndex)
@@ -219,30 +249,32 @@ private static final String delString = Jedecma.localMessagesBundle.getString("D
             // Return the configured component
             return component;
         }
-    
+
         // This method is called when editing is completed.
         // It must return the new value to be stored in the cell.
-        public Object getCellEditorValue() {
-	
+        @Override
+		public Object getCellEditorValue() {
+
 	    String text = ((JTextField)component).getText();
 	    if (text.length() > 30) {
 	       text = text.substring(0, 30);
 	    }
             return (text);
-        } 
+        }
 
     }
 
     class NewListener implements ActionListener {
       NewListener () {
       }
-      public void actionPerformed(ActionEvent e) {
-      
+      @Override
+	public void actionPerformed(ActionEvent e) {
+
       profCod.setText(profCod.getText().toUpperCase());
-      
+
       String cod = profCod.getText();
       String des = profDes.getText();
-      
+
       if ( ! cod.equals("") ) {
         if (getProfDes(cod) != null) {
           Toolkit.getDefaultToolkit().beep();
@@ -256,46 +288,47 @@ private static final String delString = Jedecma.localMessagesBundle.getString("D
 	  int rc = Jedecma.dbmgr.executeUpdate("INSERT INTO TBLPROF VALUES ('" + Uti1.escape(cod) + "', '" + Uti1.escape(des) + "')");
           if ( rc != 1 ) {
 	      Uti1.error(Jedecma.localMessagesBundle.getString("JOB_LIST") + ": " + Jedecma.localMessagesBundle.getString("INS_UPD_FAILURE"), true);
-	  }	  
+	  }
         }
       }
       newBut.setEnabled(false);
     }
   }
-  
+
     public class SelectionListener implements ListSelectionListener {
         JTable table;
-    
+
         SelectionListener(JTable table) {
             this.table = table;
         }
-        public void valueChanged(ListSelectionEvent e) {
+        @Override
+		public void valueChanged(ListSelectionEvent e) {
 	    int rows = table.getRowCount();
             int r = table.getSelectedRow();
             int c = table.getSelectedColumn();
-	    
+
 	    newBut.setEnabled(false);
 	    delBut.setEnabled((c == 0));
-	    
+
             if (e.getSource() == table.getSelectionModel()
                   && table.getRowSelectionAllowed()) {
                 int first = e.getFirstIndex();
                 int last = e.getLastIndex();
-		
-		if ( (rows > 0) && (r != -1) && !e.getValueIsAdjusting()) 
+
+		if ( (rows > 0) && (r != -1) && !e.getValueIsAdjusting())
                 {
 		  // n.b.: vengono considerati i valori in tabella e non sul DB!
 		  profCod.setText((String) table.getModel().getValueAt(r, 0));
 		  profDes.setText((String) table.getModel().getValueAt(r, 1));
-		} 
-	
+		}
+
             } else if (e.getSource()
                    == table.getColumnModel().getSelectionModel()
                    && table.getColumnSelectionAllowed() ){
                 int first = e.getFirstIndex();
                 int last = e.getLastIndex();
             }
-    
+
             /*
 	    if (e.getValueIsAdjusting()) {
                 // The mouse button has not yet been released
@@ -304,15 +337,16 @@ private static final String delString = Jedecma.localMessagesBundle.getString("D
     }
 
   class DelListener implements ActionListener {
-    public void actionPerformed(ActionEvent e) {
-    
+    @Override
+	public void actionPerformed(ActionEvent e) {
+
     int rows = table.getRowCount();
     int r = table.getSelectedRow();
     int c = table.getSelectedColumn();
-    
-    if ( (rows > 0) && (r != -1) && (model.isCellEditable(r, c) == false) ) 
+
+    if ( (rows > 0) && (r != -1) && !model.isCellEditable(r, c) )
     {
-      
+
       String va = (String) table.getModel().getValueAt(r, 0);
       try {
         model.removeRow(r);
@@ -332,18 +366,20 @@ private static final String delString = Jedecma.localMessagesBundle.getString("D
   }
 
   class focusListener implements FocusListener {
-  
-    public void focusGained(FocusEvent e) {
+
+    @Override
+	public void focusGained(FocusEvent e) {
         delBut.setEnabled(false);
 	newBut.setEnabled(true);
     }
 
-    public void focusLost(FocusEvent e) {
+    @Override
+	public void focusLost(FocusEvent e) {
         final JTextComponent c = (JTextComponent)e.getSource();
         delBut.setEnabled(true);
     }
-  
+
   }
-  
+
 }  /// fine ProfTable class
 

@@ -1,28 +1,33 @@
-/*  
+/*
  * JDBCMgr.java - connection and query management
- * 
+ *
  * Copyright (c) 2025 Stefano Marchetti
- * 
+ *
  * This file is part of Jedecma - breast ultrasound examinations archiving software
- * 
+ *
  * Jedecma is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- * 
+ *
  * Jedecma is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
  * along with Jedecma.  If not, see <http://www.gnu.org/licenses/>.
- *  
+ *
 */
 
 package jedecma;
 
-import java.sql.*;
+import java.sql.Connection;
+import java.sql.DriverManager;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.sql.SQLIntegrityConstraintViolationException;
+import java.sql.Statement;
 
 public class JDBCMgr {
   static Connection connection;
@@ -32,9 +37,9 @@ public class JDBCMgr {
   static int dbType;
   static final int MYSQL = 1;
   static final int DERBY = 0;
-  
+
   public JDBCMgr() {}
-  
+
   public void  open () {
     if ( isOpen ) {
        Uti1.error("open: connection already active", true);
@@ -44,7 +49,7 @@ public class JDBCMgr {
     String user = "";
     String passwd = "";
     dbType = DERBY;
-   
+
     {
       if (Integer.parseInt(Jedecma.param.getProperty("dbtype")) == MYSQL) {
     	 dbType = MYSQL;
@@ -56,17 +61,17 @@ public class JDBCMgr {
     }
 
     try {
-      Class.forName(driverName);		       
+      Class.forName(driverName);
       String connectionUrl = "";
       switch (dbType) {
         case MYSQL: {
     	  connectionUrl = url + "?user=" + user + "&password=" + passwd
                   + "&zeroDateTimeBehavior=convertToNull";
-        }; break; 
+        } break;
         case DERBY: {
     	  //connectionUrl = url + "; create=true" + "; user=" + user + "; password=" + passwd;
         	connectionUrl = url + "; user=" + user + "; password=" + passwd;
-        }; break;
+        } break;
         default: {
         	Uti1.error("dbType not supported:" + dbType, true);
             System.err.println("dbType not supported:" + dbType);
@@ -82,29 +87,29 @@ public class JDBCMgr {
       System.err.println(ex);
     }
     catch (SQLException ex) {
-    	String msg = SQLExceptionPrint((SQLException)ex);
-    	if ( msg.equals("")) { 
+    	String msg = SQLExceptionPrint(ex);
+    	if ( msg.equals("")) {
         	msg = "*** unable to connect to database: " + url + " see log";
     	}
     	Uti1.error(msg, true);
     	System.err.println(msg);
     }
-    
+
     isOpen = true;
     }
   }
-  
+
   public ResultSet executeQuery(String q) {
 	    return (executeQuery(q, statement, 0));
-  } 
-  
+  }
+
   public ResultSet executeQuery(String q, int lim) {
 	    return (executeQuery(q, statement, lim));
   }
-  
+
   public ResultSet executeQuery(String q, Statement stm, int lim) {
     if ( isOpen ) {
-  
+
     if (connection == null || statement == null) {
       Uti1.error("No database to execute the query.", true);
       return resultSet;
@@ -121,7 +126,7 @@ public class JDBCMgr {
       }
       System.out.println("Executing: " + q);
       System.out.println("connection: " + connection.toString());
-      
+
       resultSet = statement.executeQuery(q);
       return resultSet;
     }
@@ -134,7 +139,7 @@ public class JDBCMgr {
       return null;
     }
   }
-  
+
  public int executeUpdate(String q) {
     // ritorna il num.righe modificate; 0=nessuna riga; <0=errore
     int rowCount = 0;
@@ -152,20 +157,20 @@ public class JDBCMgr {
         System.out.println("exeUpdate: rc= " + rowCount);
         return rowCount;
       } catch (SQLIntegrityConstraintViolationException icve) {
-    	  return -3;  // violazione unique index 
+    	  return -3;  // violazione unique index
       } catch (SQLException ex) {
         rowCount = 0;
         System.out.println("exeUpdate: rc= " + rowCount);
 	System.out.println(ex.toString());
         return (rowCount);
         //System.out.println(ex.toString());
-      }  
+      }
     } else {
       Uti1.error("exeUpdate: connection not active", true);
       return -2;
     }
-  } 
-  
+  }
+
 	public void close() {
 		if (isOpen) {
 			switch (dbType) {
@@ -187,7 +192,6 @@ public class JDBCMgr {
 					}
 				}
 			}
-				;
 				break;
 
 			case MYSQL: {
@@ -211,7 +215,6 @@ public class JDBCMgr {
 				}
 
 			}
-				;
 				break;
 			}
 
@@ -232,16 +235,16 @@ public class JDBCMgr {
         System.out.println("connection: " + connection.toString());
         resultSet = statement.executeQuery(q);
         return true;
-      } catch (SQLException ex) { 
+      } catch (SQLException ex) {
     	  System.err.println(ex);
-    	  return (false); 
+    	  return (false);
       }
     } else {
       Uti1.error("existTable: connection not active.", true);
       return false;
     }
   }
-  
+
   public int getDbType() {
 	  return dbType;
   }
@@ -257,10 +260,10 @@ public class JDBCMgr {
 	        	  s += "\n";
 	          }
 	          s += (sqle).getMessage();
-	          //sqle.printStackTrace(); 
+	          //sqle.printStackTrace();
 	          sqle = sqle.getNextException();
 	      }
 	      return s;
 	  }
-  
+
 } /// end class JDBCMgr

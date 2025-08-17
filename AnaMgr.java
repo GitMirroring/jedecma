@@ -1,34 +1,54 @@
 /*
  * AnaMgr.java - patient data rows management
- * 
+ *
  * Copyright (c) 2025 Stefano Marchetti
- * 
+ *
  * This file is part of Jedecma - breast ultrasound examinations archiving software
- * 
+ *
  * Jedecma is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- * 
+ *
  * Jedecma is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
  * along with Jedecma.  If not, see <http://www.gnu.org/licenses/>.
- *  
+ *
  */
 
 package jedecma;
 
-import java.awt.*;
-import java.awt.event.*;
-import javax.swing.*;
-import javax.swing.event.*;
-import javax.swing.table.*;
-import java.sql.*;
+import java.awt.Container;
+import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.Toolkit;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
+import java.awt.event.MouseAdapter;
+import java.awt.event.MouseEvent;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
 import java.util.Vector;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+import javax.swing.JScrollPane;
+import javax.swing.JTable;
+import javax.swing.ListSelectionModel;
+import javax.swing.event.ListSelectionEvent;
+import javax.swing.event.ListSelectionListener;
+import javax.swing.table.DefaultTableModel;
+import javax.swing.table.TableColumn;
 
 public class AnaMgr implements Menuable {
 	private static final String delString = Jedecma.localMessagesBundle
@@ -83,6 +103,7 @@ public class AnaMgr implements Menuable {
 		d.setVisible(true);
 	}
 
+	@Override
 	public void start() {
 		doGui(Jedecma.mainPan);
 
@@ -171,6 +192,7 @@ public class AnaMgr implements Menuable {
 		clrBut.setMnemonic(KeyEvent.VK_A);
 
 		clrBut.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				name.setText("");
 				bDate.setText("");
@@ -292,7 +314,7 @@ public class AnaMgr implements Menuable {
 					// modifica formato colonne date
 					if (i == 2) {
 						String ds = Uti1.date2String((java.util.Date) o);
-						o = (Object) ds;
+						o = ds;
 					}
 					nextRow.addElement(o);
 				}
@@ -306,12 +328,14 @@ public class AnaMgr implements Menuable {
 		return (rows);
 	}
 
+	@Override
 	public void stop() {
 		Jedecma.mainPan.remove(mainPan);
 		Jedecma.mf.repaint();
 	}
 
 	public class EcoTableModel extends DefaultTableModel {
+		@Override
 		public boolean isCellEditable(int row, int col) {
 			return false;
 		}
@@ -327,6 +351,7 @@ public class AnaMgr implements Menuable {
 			this.table = table;
 		}
 
+		@Override
 		public void valueChanged(ListSelectionEvent e) {
 			// If cell selection is enabled, both row and column
 			// change events are fired
@@ -361,6 +386,7 @@ public class AnaMgr implements Menuable {
 	}
 
 	class SelListener implements ActionListener {
+		@Override
 		public void actionPerformed(ActionEvent e) {
 			int rows = table.getRowCount();
 			int r = table.getSelectedRow();
@@ -390,6 +416,7 @@ public class AnaMgr implements Menuable {
 	}
 
 	class NewListener implements ActionListener {
+		@Override
 		public void actionPerformed(ActionEvent e) {
 
 			delBut.setEnabled(false);
@@ -414,6 +441,7 @@ public class AnaMgr implements Menuable {
 	}
 
 	class QryListener implements ActionListener {
+		@Override
 		public void actionPerformed(ActionEvent e) {
 
 			name.setText(Uti1.uniqSpaces(name.getText().trim()).toUpperCase());
@@ -456,6 +484,7 @@ public class AnaMgr implements Menuable {
 	}
 
 	class DelListener implements ActionListener {
+		@Override
 		public void actionPerformed(ActionEvent e) {
 			int rows = table.getRowCount();
 			int r = table.getSelectedRow();
@@ -528,6 +557,7 @@ public class AnaMgr implements Menuable {
 	}
 
 	public class mouseSelListener extends MouseAdapter {
+		@Override
 		public void mouseClicked(MouseEvent evt) {
 			if (evt.getClickCount() == 2) {
 				// double-click

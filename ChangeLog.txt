@@ -24,3 +24,4 @@ ChangeLog.txt
 3.1.13: Copyright updated
 3.1.14: detailed message in db connection
 3.1.15: Copyright updated
+3.1.16: changes in db, statistics, exam editing, docs updated

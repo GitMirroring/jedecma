@@ -1,23 +1,23 @@
-/* 
+/*
  * EcoEdit.java - examination data dialog
- * 
+ *
  * Copyright (c) 2025 Stefano Marchetti
- * 
+ *
  * This file is part of Jedecma - breast ultrasound examinations archiving software
- * 
+ *
  * Jedecma is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- * 
+ *
  * Jedecma is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
  * along with Jedecma.  If not, see <http://www.gnu.org/licenses/>.
- *  
+ *
  */
 
 package jedecma;
@@ -38,12 +38,13 @@ import javax.swing.JButton;
 import javax.swing.JDialog;
 import javax.swing.JPanel;
 import javax.swing.JTabbedPane;
+import javax.swing.SwingConstants;
 import javax.swing.event.ChangeEvent;
 import javax.swing.event.ChangeListener;
 
 public class EcoEdit extends JDialog {
 	/**
-	 * 
+	 *
 	 */
 	private static final long serialVersionUID = 1L;
 	private JPanel mainPan, hdrPan, tab1, tab2, tab3, tab4, tab5, butPan;
@@ -131,8 +132,12 @@ public class EcoEdit extends JDialog {
 	public void edit(int nr) {
 		nrexam = nr;
 		String nrs = String.valueOf(nr);
-		String title = Jedecma.localMessagesBundle.getString("EXAM_EDIT") + " "
-				+ nrs;
+		String title;
+		if ( readOnly ) {
+		  title = Jedecma.localMessagesBundle.getString("EXAM_VIEW") + " " + nrs;
+		} else {
+		  title = Jedecma.localMessagesBundle.getString("EXAM_EDIT") + " " + nrs;
+		}
 		if (nr < 0) {
 			Uti1.error(
 					"EcoEdit: "
@@ -328,7 +333,7 @@ public class EcoEdit extends JDialog {
 
 			mainPan.add(hdrPan);
 
-			tabPan = new JTabbedPane(JTabbedPane.TOP);
+			tabPan = new JTabbedPane(SwingConstants.TOP);
 
 			tab4 = new JPanel();
 			GridBagLayout gbtab4 = new GridBagLayout();
@@ -1203,7 +1208,7 @@ public class EcoEdit extends JDialog {
 				tab2.add(lab);
 				tmsede = new MyJTextField(10, exa.tmsede, new float[] {}, 7);
 				tmsede.addFocusListener(new CtrTextField());
-				Uti1.bldConst(gbcTab2, 3, 0, 7, 2, 0, 0);
+				Uti1.bldConst(gbcTab2, 3, 0, 7, 2, 0, 0, GridBagConstraints.NORTHWEST, GridBagConstraints.NONE); // no resize
 				gbTab2.setConstraints(tmsede, gbcTab2);
 				tab2.add(tmsede);
 			}
@@ -1274,9 +1279,9 @@ public class EcoEdit extends JDialog {
 				Uti1.bldConst(gbcTab2, 0, 2, 3, 1, 0, 0);
 				gbTab2.setConstraints(lab, gbcTab2);
 				tab2.add(lab);
-				tmdime = new MyJTextField(12, exa.tmdime, new float[] {}, 7);
+				tmdime = new MyJTextField(14, exa.tmdime, new float[] {}, 7); // aumentato da 12 a 14
 				tmdime.addFocusListener(new CtrTextField());
-				Uti1.bldConst(gbcTab2, 3, 2, 7, 1, 0, 0);
+				Uti1.bldConst(gbcTab2, 3, 2, 7, 1, 0, 0, GridBagConstraints.NORTHWEST, GridBagConstraints.NONE); // no resize
 				gbTab2.setConstraints(tmdime, gbcTab2);
 				tab2.add(tmdime);
 			}
@@ -1986,6 +1991,7 @@ public class EcoEdit extends JDialog {
 		// Register a change listener
 		tabPan.addChangeListener(new ChangeListener() {
 			// This method is called whenever the selected tab changes
+			@Override
 			public void stateChanged(ChangeEvent evt) {
 				JTabbedPane pane = (JTabbedPane) evt.getSource();
 				// Get current tab
@@ -2005,6 +2011,7 @@ public class EcoEdit extends JDialog {
 		okBut.setMnemonic(KeyEvent.VK_O);
 		butPan.add(okBut);
 		okBut.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				int rc = saveData();
 				if (filePan != null) {
@@ -2024,6 +2031,7 @@ public class EcoEdit extends JDialog {
 		quitBut.setMnemonic(KeyEvent.VK_A);
 		butPan.add(quitBut);
 		quitBut.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				stop();
 			}
@@ -2033,6 +2041,7 @@ public class EcoEdit extends JDialog {
 		anaBut.setMnemonic(KeyEvent.VK_G);
 		butPan.add(anaBut);
 		anaBut.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				String name = cognom.getText();
 				String bloc = ecbprv.getText();
@@ -2041,11 +2050,12 @@ public class EcoEdit extends JDialog {
 				anaEdit.edit(name, bdat, bloc);
 			}
 		});
-		if ((Jedecma.ak.isEnableWrite() == false) || readOnly || busy) {
+		if (!Jedecma.ak.isEnableWrite() || readOnly || busy) {
 			anaBut.setEnabled(false);
 		}
 
 		addWindowListener(new WindowAdapter() {
+			@Override
 			public void windowClosing(WindowEvent e) {
 				// rimuove lock
 				if (lockCode.length() > 0) {

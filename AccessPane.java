@@ -1,30 +1,42 @@
-/*  
+/*
  * AccessPane.java - input of the user credentials
- * 
+ *
  * Copyright (c) 2025 Stefano Marchetti
- * 
+ *
  * This file is part of Jedecma - breast ultrasound examinations archiving software
- * 
+ *
  * Jedecma is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- * 
+ *
  * Jedecma is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
  * along with Jedecma.  If not, see <http://www.gnu.org/licenses/>.
- *  
+ *
 */
 
 package jedecma;
 
-import java.awt.*;
-import java.awt.event.*;
-import javax.swing.*;
+import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
+import java.awt.event.WindowAdapter;
+import java.awt.event.WindowEvent;
+
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JDialog;
+import javax.swing.JPanel;
+import javax.swing.JPasswordField;
+import javax.swing.JTextField;
 
 public class AccessPane extends JDialog {
 
@@ -87,6 +99,7 @@ public class AccessPane extends JDialog {
 		butPan.add(okBut);
 
 		okBut.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				lap++;
 				String su = userFld.getText();
@@ -117,6 +130,7 @@ public class AccessPane extends JDialog {
 		canBut = new JButton(Jedecma.localMessagesBundle.getString("CLEAR"));
 		canBut.setMnemonic(KeyEvent.VK_C);
 		canBut.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				auth = false;
 				dispose();
@@ -125,6 +139,7 @@ public class AccessPane extends JDialog {
 		butPan.add(canBut);
 
 		addWindowListener(new WindowAdapter() {
+			@Override
 			public void windowClosing(WindowEvent e) {
 				auth = false;
 			}
@@ -139,8 +154,8 @@ public class AccessPane extends JDialog {
 	String getPwStr(JPasswordField pf) {
 		String s = "";
 		char[] pass = pf.getPassword();
-		for (int i = 0; i < pass.length; i++) {
-			s += pass[i];
+		for (char element : pass) {
+			s += element;
 		}
 		return (s);
 	}

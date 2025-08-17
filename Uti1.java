@@ -1,23 +1,23 @@
-/*  
+/*
  * Uti1.java - simple utilities collection
- * 
+ *
  * Copyright (c) 2025 Stefano Marchetti
- * 
+ *
  * This file is part of Jedecma - breast ultrasound examinations archiving software
- * 
+ *
  * Jedecma is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- * 
+ *
  * Jedecma is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
  * along with Jedecma.  If not, see <http://www.gnu.org/licenses/>.
- *  
+ *
 */
 
 
@@ -27,19 +27,43 @@
 
 package jedecma;
 
-import java.util.*;  // x Date
-import java.text.*;
-import javax.swing.text.*;
-import javax.swing.*;
+import java.awt.Color;
+import java.awt.Component;
+import java.awt.Font;
+import java.awt.Graphics;
+import java.awt.Graphics2D;
+import java.awt.GridBagConstraints;
+import java.awt.Insets;
+import java.awt.event.FocusEvent;
+import java.awt.event.FocusListener;
+import java.awt.geom.Point2D;
+import java.awt.print.Book;
+import java.awt.print.PageFormat;
+import java.awt.print.Paper;
+import java.awt.print.Printable;
+import java.awt.print.PrinterException;
+import java.io.File;
+import java.io.FileInputStream;
+import java.io.FileNotFoundException;
+import java.io.FileOutputStream;
+import java.io.IOException;
+import java.text.ParseException;
+import java.text.SimpleDateFormat;
+// x Date
+import java.util.Properties;
 
-import java.awt.*;
-import java.awt.event.*;
-import java.awt.print.*;
-import java.awt.geom.*;
-import java.io.*;
+import javax.swing.JComboBox;
+import javax.swing.JLabel;
+import javax.swing.JOptionPane;
+import javax.swing.JScrollPane;
+import javax.swing.JTextArea;
+import javax.swing.JTextField;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.PlainDocument;
 
 public class Uti1 {
-	
+
   public static String getWrkDir () {
 	String path = Jedecma.param.getProperty("wrkpath");
 	String dirSep = System.getProperty("file.separator");
@@ -51,7 +75,7 @@ public class Uti1 {
 	}
 	return path;
   }
-	
+
   public static Font myFont(String font) {
    Font newFont = null;
    String s = font.trim();
@@ -59,8 +83,8 @@ public class Uti1 {
    String style = "";
    int size = 0;
    int p = s.indexOf(",");
-   if (p == -1) { 
-     name = s; 
+   if (p == -1) {
+     name = s;
    } else {
      name = s.substring(0,p).trim();
      int p1 = s.lastIndexOf(",");
@@ -77,57 +101,54 @@ public class Uti1 {
    if (! name.equals("")) {
      int fontStyle = Font.PLAIN;
      int fontSize = 8;
-     if (style.equals("BOLD")) 
+     if (style.equals("BOLD"))
        fontStyle = Font.BOLD;
      else if (style.equals("ITALIC"))
        fontStyle = Font.ITALIC;
-     
+
      if (size > 0) { fontSize = size; }
      newFont = new Font(name, fontStyle, size);
    }
    return (newFont);
  }
-  
+
 public static String dateNull () {
     if (Jedecma.dbmgr.getDbType() == JDBCMgr.MYSQL) {
     	return "'0000-00-00'";
     }
      return null;
   }
-  
+
   public static boolean isDateNull (java.util.Date d) {
-    if ( (d == null) ) { return true; }
-    if ( Uti1.date2String(d).equals("0000-00-00") ) { return true; }
-    if ( Uti1.date2String(d).equals("00000000") ) { return true; }
-    if ( Uti1.date2String(d).equals("00/00/0000") ) { return true; }
+    if ( (d == null) || Uti1.date2String(d).equals("0000-00-00") || Uti1.date2String(d).equals("00000000") || Uti1.date2String(d).equals("00/00/0000") ) { return true; }
     if ( Uti1.date2String(d).equals("00-00-0000") ) { return true; }
     if ( Uti1.date2String(d).equals("01/01/0001") ) { return true; }
     if ( Uti1.date2String(d).equals("01-01-0001") ) { return true; }
     return false;
   }
-  
+
   public static String date2FmtString (java.util.Date d, String fmt) {
 	 String datestring = "";
-	 if ( d != null ) { 
+	 if ( d != null ) {
 	    SimpleDateFormat formatter = new SimpleDateFormat(fmt);
-	    try {    
+	    try {
 	      datestring = (formatter.format(d));
-	    } catch (IllegalArgumentException iae) { 
+	    } catch (IllegalArgumentException iae) {
 	      datestring = "";
 	    }
 	 }
 	 return (datestring);
 
   }
-  
+
   public static String date2String (java.util.Date d) {
   // trasforma una data in stringa
     String datestring = "";
     if ( d == null ) { return(""); }
     SimpleDateFormat formatter = new SimpleDateFormat("dd/MM/yyyy");
-    try {    
+    try {
       datestring = (formatter.format(d));
-    } catch (IllegalArgumentException iae) { 
+    } catch (IllegalArgumentException iae) {
       datestring = "";
     }
       return (datestring);
@@ -143,11 +164,11 @@ public static String dateNull () {
 	       return null;
 	     }
   }
-  
+
   public static java.util.Date string2Date (String s) {
   // trasforma una stringa in data
      if ( s.indexOf("-") >= 0 || s.indexOf("/") >= 0 || s.indexOf(".") >= 0 ) {
-     // data delimitata  
+     // data delimitata
        if (s.length() == 8) {
          String ys = s.substring(6, 8);
          int y = Integer.parseInt(ys);
@@ -160,7 +181,7 @@ public static String dateNull () {
          }
        }
        if ( s.length() != 10 ) { return (null); }
-       String ws = s.substring(2, 3); 
+       String ws = s.substring(2, 3);
        if ( "-/.".indexOf(ws) >=0 ) {
          String ys, ms, ds;
          ys = s.substring(6, 10);
@@ -216,26 +237,26 @@ public static String dateNull () {
 
      return (null);
   }
-  
-  
+
+
   public static String date2Ansi (java.util.Date d) {
 	// trasforma una data da Date a stringa 'yyyy-mm-dd'
 	  String datestring = "";
-	  if ( d != null ) { 
+	  if ( d != null ) {
 	    SimpleDateFormat formatter = new SimpleDateFormat("yyyy-MM-dd");
-	    try {    
+	    try {
 	      datestring = (formatter.format(d));
-	    } catch (IllegalArgumentException iae) { 
+	    } catch (IllegalArgumentException iae) {
 	    }
 	  }
-	  return (datestring);  
+	  return (datestring);
   }
-  
+
   public static String date2Ansi (String d) {
   // trasforma una data da stringa 'dd/mm/yyyy' a stringa 'yyyy-mm-dd'
     return date2Ansi(string2Date(d));
   }
-  
+
   public static String rset (String s, int l) {
   // inserisce spazi in testa
     while (s.length() < l) {
@@ -243,18 +264,18 @@ public static String dateNull () {
     }
     return (s);
   }
-    
+
   public static String leftSet(String s, int l, char c) {
     String ws = s + replicate(l, c);
     return ws.substring(0,l);
   }
-  
+
   public static String rightSet(String s, int l, char c) {
     String ws = replicate(l, c) + s;
     int wn = ws.length() - l;
     return ws.substring(wn);
   }
-  
+
   public static String replicate(int l, char c) {
     String ws = "";
     for (int i = 1; i <= l; i++) {
@@ -262,21 +283,21 @@ public static String dateNull () {
     }
     return ws;
   }
-  
+
   public static String uniqSpaces(String s) {
     String c, ws = "";
     boolean inSpaces = false;
     for ( int i = 0; i < s.length(); i++) {
       c = s.substring(i, i+1);
       if ( c.equals(" ") ) {
-        if ( inSpaces == true) { continue; }
+        if ( inSpaces) { continue; }
         else { inSpaces = true; }
       } else { inSpaces = false; }
       ws += c;
     }
     return ws;
   }
-  
+
   public static void error (String e, boolean a, Component parent) {
      String err = e;
      boolean abort = a;
@@ -284,11 +305,11 @@ public static String dateNull () {
      JOptionPane.showMessageDialog(parent, err, Jedecma.localMessagesBundle.getString("ERROR") + ": Jedecma " + Jedecma.progVers, JOptionPane.ERROR_MESSAGE);
      if ( abort ) { System.exit(1); }
   }
-  
+
   public static void error (String e, boolean a) {
     error (e, a, null);
   }
-  
+
   public static int txtYN(String text, String title, int type, Component parent) {
 	    Object[] options = {Jedecma.localMessagesBundle.getString("CB_NO"), Jedecma.localMessagesBundle.getString("CB_YES")};
 	    JTextArea textArea = new JTextArea(20, 80);
@@ -296,7 +317,7 @@ public static String dateNull () {
     	textArea.setLineWrap(true);
         textArea.setWrapStyleWord(true);
     	JScrollPane scrollPane = new JScrollPane(textArea);
-	    return ( JOptionPane.showOptionDialog(parent, 
+	    return ( JOptionPane.showOptionDialog(parent,
 	    		scrollPane,
 	      title,
 	      JOptionPane.YES_NO_OPTION,
@@ -309,7 +330,7 @@ public static String dateNull () {
 
   public static int msgYN(String text, String title, int type, Component parent) {
     Object[] options = {Jedecma.localMessagesBundle.getString("CB_NO"), Jedecma.localMessagesBundle.getString("CB_YES")};
-    return ( JOptionPane.showOptionDialog(parent, 
+    return ( JOptionPane.showOptionDialog(parent,
       text,
       title,
       JOptionPane.YES_NO_OPTION,
@@ -319,24 +340,24 @@ public static String dateNull () {
       options,  //the titles of buttons
       options[0])); //default button title
   }
- 
+
   public static String escapeNl(String s) {
 	  String s1, s2;
-	    int p; 
+	    int p;
 	    s1 = s;
 	    s2 = "";
 	    while ( (p = s1.indexOf('\n')) > -1 ) {
 	    	s2 += s1.substring(0,p) + " ";
 	        s1 = s1.substring(p + 1);
-	    }	
+	    }
 	    s2 += s1;
 	    return (s2);
   }
-  
-  
+
+
   public static String escape(String s) {
     String s1, s2;
-    int p; 
+    int p;
     // toglie backslash per evitare sequenze di escape indesiderate
     s1 = s;
     s2 = "";
@@ -346,7 +367,7 @@ public static String dateNull () {
      }
     s2 += s1;
     // raddoppia il carattere '
-    s1 = s2; 
+    s1 = s2;
     s2 = "";
     while ( (p = s1.indexOf("'")) > -1 ) {
       s2 += s1.substring(0,p) + "''";
@@ -354,8 +375,8 @@ public static String dateNull () {
     }
     s2 += s1;
     return (s2);
-  } 
-  
+  }
+
   final static Paper setA4 () {
     double cm = 72/2.54;
     double w = 21*cm, h = 29.7*cm;
@@ -375,13 +396,13 @@ public static String dateNull () {
     Properties defaultProps = new Properties();
     try {
       FileInputStream in = new FileInputStream(parmfile);
-      try {     
+      try {
         defaultProps.load(in);
         in.close();
 	return (defaultProps);
       } catch (IOException e) { }
-    } catch (FileNotFoundException e) { 
-      System.out.println("properties file: " + parmfile + " not found"); 
+    } catch (FileNotFoundException e) {
+      System.out.println("properties file: " + parmfile + " not found");
       defaultProps.put("logo1", "");
       defaultProps.put("logo2", "");
       defaultProps.put("splash", "splash.jpg");
@@ -395,7 +416,7 @@ public static String dateNull () {
       defaultProps.put("txt_y0", "1");
       defaultProps.put("data_font", "courier,BOLD,9");
       defaultProps.put("diag_font", "helvetica,PLAIN,9");
-      defaultProps.put("label_font", "helvetica,BOLD,9");    
+      defaultProps.put("label_font", "helvetica,BOLD,9");
       // font std per MyJlabel: family=Dialog,name=Dialog,style=bold,size=12
       defaultProps.put("jlabel_font", "");
       defaultProps.put("jtextfield_font", "");
@@ -415,7 +436,7 @@ public static String dateNull () {
           out.close();
 	  return (defaultProps);
         } catch (IOException e1) { }
-      } catch (FileNotFoundException e2) { 
+      } catch (FileNotFoundException e2) {
         System.out.println("annot write properties file: " + parmfile);
 	return (null);
       }
@@ -433,7 +454,7 @@ public static String dateNull () {
     return ext;
   }
 
- public static void bldConst(GridBagConstraints gbc, int gx, int gy, // 1^ costruttore 
+ public static void bldConst(GridBagConstraints gbc, int gx, int gy, // 1^ costruttore
       int gw, int gh,
       int wx, int wy,
       int an, int fi) {
@@ -447,7 +468,7 @@ public static String dateNull () {
 	gbc.fill = fi;
 	gbc.insets = new Insets (2, 2, 2, 2);
   }
-  
+
   public static void bldConst(GridBagConstraints gbc, int gx, int gy,  // 2^ costruttore
       int gw, int gh,
       int wx, int wy) {
@@ -460,7 +481,7 @@ public static String dateNull () {
 	gbc.anchor = GridBagConstraints.NORTHWEST;
 	gbc.fill = GridBagConstraints.HORIZONTAL;
 	gbc.insets = new Insets (2, 2, 2, 2);
-   } 
+   }
 
   public static boolean dtCmp(java.util.Date d1, java.util.Date d2) {
 	  if (d1 == null && d2 == null) {
@@ -473,7 +494,7 @@ public static String dateNull () {
 	  }
 	  return false;
   }
-	
+
 } // end_of_class Uti1
 
 class FixedSizePlainDocument extends PlainDocument {
@@ -485,6 +506,7 @@ class FixedSizePlainDocument extends PlainDocument {
 		maxSize = limit;
 	}
 
+	@Override
 	public void insertString(int offs, String str, AttributeSet a)
 			throws BadLocationException {
 		if ((getLength() + str.length()) <= maxSize) {
@@ -497,7 +519,8 @@ class FixedSizePlainDocument extends PlainDocument {
 } // end FixedSizePlainDocument class
 
 class CtrTextField implements FocusListener {
-	
+
+	@Override
 	public void focusGained(FocusEvent evt) {
 		// final JTextComponent c = (JTextComponent)evt.getSource();
 		final MyJTextField c = (MyJTextField) evt.getSource();
@@ -509,6 +532,7 @@ class CtrTextField implements FocusListener {
 		c.setSelectionEnd(s.length());
 	}
 
+	@Override
 	public void focusLost(FocusEvent evt) {
 		// final JTextComponent c = (JTextComponent)evt.getSource();
 		final MyJTextField c = (MyJTextField) evt.getSource();
@@ -545,7 +569,7 @@ class MyJTextField extends JTextField {
 	 * You should not override Component#isValid() since it is used to determine
 	 * if the component layout is valid by the painting system. ... Rename it to
 	 * hasValidInteger() or some such.
-	 * 
+	 *
 	 * // esempio di overriding di hasValidContent() in fase di
 	 * dichiaraz/inizializz. del campo //MyJTextField datums = new MyJTextField
 	 * (10) { public boolean hasValidContent() { final MyJTextField tf = this;
@@ -575,7 +599,6 @@ class MyJTextField extends JTextField {
 			}
 			setText(String.valueOf(i));
 		}
-			;
 			break;
 		case 2: { // float
 			float f = 0;
@@ -593,7 +616,6 @@ class MyJTextField extends JTextField {
 			}
 			setText(String.valueOf(f));
 		}
-			;
 			break; // float
 		case 6: { // stringa-data
 			String s = "";
@@ -606,12 +628,10 @@ class MyJTextField extends JTextField {
 				}
 			}
 		}
-			;
 			break; // stringa-data
 		case 7: { // stringa maiuscola
 			setText(ws.toUpperCase());
 		}
-			;
 			break;
 		case 8: { // stringa-data MM/dd/yyyy
 			if (ws.length() > 0) {
@@ -623,14 +643,13 @@ class MyJTextField extends JTextField {
 				}
 			}
 		}
-			;
 			break; // stringa-data MM/dd/yyyy
 		}
 		return (true);
 	}
 } // end MyJTextField class
 
- 
+
 class MyJComboBox extends JComboBox {
 
 	private static final long serialVersionUID = 1L;
@@ -680,7 +699,7 @@ class MyJComboBox extends JComboBox {
 	}
 
 } // end MyJComboBox class
- 
+
 class MyTxtPageSet {
 	int formLen, pag, rCount;
 	String[] pline;
@@ -759,6 +778,7 @@ class PrintablePage implements Printable {
 		}
 	}
 
+	@Override
 	public int print(Graphics g, PageFormat pageFormat, int pageIndex)
 			throws PrinterException {
 		int result = Printable.NO_SUCH_PAGE;
@@ -778,8 +798,7 @@ class PrintablePage implements Printable {
 		pen.y = intl;
 
 		int lcount = 0;
-		for (int i = 0; i < aline.length; i++) {
-			String l = aline[i];
+		for (String l : aline) {
 			if (l != null) {
 				g2d.drawString(l, (int) t1, (int) pen.y);
 				pen.y += intl;
@@ -793,7 +812,7 @@ class PrintablePage implements Printable {
 		return result;
 	}
 }
- 
+
 class MyJlabel extends JLabel {
 
 	private static final long serialVersionUID = 1L;
@@ -804,6 +823,6 @@ class MyJlabel extends JLabel {
 			setFont(Jedecma.jLabelFont);
 		}
 	}
- 
+
  }
- 
+

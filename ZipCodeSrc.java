@@ -1,23 +1,23 @@
-/*  
+/*
  * ZipCodeSrc.java - Zip Codes search window
- * 
+ *
  * Copyright (c) 2025 Stefano Marchetti
- * 
+ *
  * This file is part of Jedecma - breast ultrasound examinations archiving software
- * 
+ *
  * Jedecma is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- * 
+ *
  * Jedecma is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
  * along with Jedecma.  If not, see <http://www.gnu.org/licenses/>.
- *  
+ *
  */
 
 package jedecma;
@@ -36,6 +36,7 @@ import java.awt.event.WindowAdapter;
 import java.awt.event.WindowEvent;
 import java.sql.ResultSet;
 import java.sql.SQLException;
+
 import javax.swing.BorderFactory;
 import javax.swing.JButton;
 import javax.swing.JDialog;
@@ -203,6 +204,7 @@ public class ZipCodeSrc extends JDialog {
 		qryBut = new JButton(qryString);
 		qryBut.setMnemonic(KeyEvent.VK_C);
 		qryBut.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				qryBut.setEnabled(false);
 				qryTbl();
@@ -219,6 +221,7 @@ public class ZipCodeSrc extends JDialog {
 		clrBut.setMnemonic(KeyEvent.VK_A);
 
 		clrBut.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				clearTable();
 				zipCode.setText("");
@@ -248,6 +251,7 @@ public class ZipCodeSrc extends JDialog {
 
 		selBut = new JButton(selString);
 		selBut.addActionListener(new ActionListener() {
+			@Override
 			public void actionPerformed(ActionEvent e) {
 				selBut.setEnabled(false);
 				itemSelected = true;
@@ -259,6 +263,7 @@ public class ZipCodeSrc extends JDialog {
 		butPan.add(selBut);
 
 		addWindowListener(new WindowAdapter() {
+			@Override
 			public void windowClosing(WindowEvent e) {
 				//
 			}
@@ -304,9 +309,9 @@ public class ZipCodeSrc extends JDialog {
 
 			try {
 				while (resultSet.next()) {
-					String cit = (String) resultSet.getString("city");
-					String cod = (String) resultSet.getString("code");
-					String pro = (String) resultSet.getString("prov");
+					String cit = resultSet.getString("city");
+					String cod = resultSet.getString("code");
+					String pro = resultSet.getString("prov");
 					String[] nextRow = new String[] { cod, cit, pro };
 					model.addRow(nextRow);
 				}
@@ -325,6 +330,7 @@ public class ZipCodeSrc extends JDialog {
 
 		private static final long serialVersionUID = 1L;
 
+		@Override
 		public boolean isCellEditable(int row, int col) {
 			return false;
 		}
@@ -340,6 +346,7 @@ public class ZipCodeSrc extends JDialog {
 			this.table = table;
 		}
 
+		@Override
 		public void valueChanged(ListSelectionEvent e) {
 			// If cell selection is enabled, both row and column
 			// change events are fired
@@ -365,6 +372,7 @@ public class ZipCodeSrc extends JDialog {
 	}
 
 	public class mouseSelListener extends MouseAdapter {
+		@Override
 		public void mouseClicked(MouseEvent evt) {
 			if (evt.getClickCount() == 1) {
 				int rows = table.getRowCount();

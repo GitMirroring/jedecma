@@ -1,53 +1,76 @@
-/*  
+/*
  * Stat2.java - very basic pathology statistics
- * 
+ *
  * Copyright (c) 2025 Stefano Marchetti
- * 
+ *
  * This file is part of Jedecma - breast ultrasound examinations archiving software
- * 
+ *
  * Jedecma is free software: you can redistribute it and/or modify
  * it under the terms of the GNU General Public License as published by
  * the Free Software Foundation, either version 3 of the License, or
  * (at your option) any later version.
- * 
+ *
  * Jedecma is distributed in the hope that it will be useful,
  * but WITHOUT ANY WARRANTY; without even the implied warranty of
  * MERCHANTABILITY or FITNESS FOR A PARTICULAR PURPOSE.  See the
  * GNU General Public License for more details.
- * 
+ *
  * You should have received a copy of the GNU General Public License
  * along with Jedecma.  If not, see <http://www.gnu.org/licenses/>.
- *  
+ *
  */
+
+// NOTA: bisogna calcolare l'età al momento dell'esame e non al momento della statistica.
 
 package jedecma;
 
-import java.awt.*;
-import java.awt.event.*;
-import javax.swing.*;
-import java.sql.*;
-import java.util.*;
-import javax.print.*;
-import javax.print.attribute.*;
-import javax.print.attribute.standard.*;
-import java.awt.print.*;
+import java.awt.Container;
+import java.awt.Desktop;
+import java.awt.FlowLayout;
+import java.awt.GridBagConstraints;
+import java.awt.GridBagLayout;
+import java.awt.event.ActionEvent;
+import java.awt.event.ActionListener;
+import java.awt.event.KeyEvent;
+import java.awt.print.PrinterException;
+import java.awt.print.PrinterJob;
+import java.io.File;
+import java.io.FileWriter;
+import java.io.IOException;
+import java.sql.ResultSet;
+import java.sql.ResultSetMetaData;
+import java.sql.SQLException;
+
+import javax.print.PrintService;
+import javax.print.attribute.HashPrintRequestAttributeSet;
+import javax.print.attribute.PrintRequestAttributeSet;
+import javax.print.attribute.standard.Copies;
+import javax.print.attribute.standard.MediaSizeName;
+import javax.swing.BorderFactory;
+import javax.swing.JButton;
+import javax.swing.JCheckBox;
+import javax.swing.JOptionPane;
+import javax.swing.JPanel;
+
+import au.com.bytecode.opencsv.CSVWriter;
 
 public class Stat2 implements Menuable {
 	private MyJlabel pcsd, seld, perc;
-	private static String pcsString = Jedecma.localMessagesBundle
-			.getString("SEARCH");
-	private static String prtString = Jedecma.localMessagesBundle
-			.getString("PRINT");
+	private static String pcsString = Jedecma.localMessagesBundle.getString("SEARCH");
+	private static String prtString = Jedecma.localMessagesBundle.getString("PRINT");
+	private static String expString = Jedecma.localMessagesBundle.getString("EXPORT_EDECMA");
 	private String queryToPrint;
-	private JButton pcsBut, prtBut;
+	private JButton pcsBut, prtBut, expBut;
 	private JPanel mainPan, qryPan, butPan;
 	private MyJTextField dgneco, ageFrom, ageTo, spsghiFrom, spsghiTo;
 	private MyJComboBox tmmica, arprol, isteco, citeco;
 	private JCheckBox dgnecoExact;
+	int fileCnt = 0;
 
 	public Stat2() {
 	}
 
+	@Override
 	public void start() {
 		doGui(Jedecma.mainPan);
 
@@ -97,6 +120,13 @@ public class Stat2 implements Menuable {
 		prtBut.setMnemonic(KeyEvent.VK_P);
 		prtBut.setEnabled(false);
 		butPan.add(prtBut);
+
+		expBut = new JButton(expString);
+		expBut.addActionListener(new ExpListener());
+		expBut.setActionCommand(expString);
+		expBut.setMnemonic(KeyEvent.VK_X);
+		expBut.setEnabled(false);
+		butPan.add(expBut);
 
 		GridBagLayout gbQPan = new GridBagLayout();
 		GridBagConstraints gbcQPan = new GridBagConstraints();
@@ -319,13 +349,18 @@ public class Stat2 implements Menuable {
 
 	} //
 
+	@Override
 	public void stop() {
 		Jedecma.mainPan.remove(mainPan);
 		Jedecma.mf.repaint();
 	}
 
 	class QryListener implements ActionListener {
+		@Override
 		public void actionPerformed(ActionEvent e) {
+    	     expBut.setEnabled(false);
+		     prtBut.setEnabled(false);
+
 
 			float percent;
 			ResultSet rSet;
@@ -363,26 +398,14 @@ public class Stat2 implements Menuable {
 			{
 				int n = Integer.parseInt(ageFrom.getText());
 				if (n > 0) {
-					Calendar calendar = new GregorianCalendar();
-					calendar.setTime(new java.util.Date());
-					calendar.set(Calendar.YEAR, calendar.get(Calendar.YEAR) - n);
-					java.util.Date d = calendar.getTime();
-					// System.out.println(d);
-					String s = Uti1.date2Ansi(Uti1.date2String(d));
-					// System.out.println(s);
-					q += " AND datnas <= '" + s + "'";
+                    q += " AND ageEx(datnas, datesa) >= " + String.valueOf(n);
 				}
 			}
 
 			{
 				int n = Integer.parseInt(ageTo.getText());
 				if (n > 0) {
-					Calendar calendar = new GregorianCalendar();
-					calendar.setTime(new java.util.Date());
-					calendar.set(Calendar.YEAR, calendar.get(Calendar.YEAR) - n);
-					java.util.Date d = calendar.getTime();
-					String s = Uti1.date2Ansi(Uti1.date2String(d));
-					q += " AND datnas >= '" + s + "'";
+					q += " AND ageEx(datnas, datesa) <= " + String.valueOf(n);
 				}
 			}
 
@@ -459,13 +482,17 @@ public class Stat2 implements Menuable {
 			pcsd.setText(String.valueOf(all));
 			seld.setText(String.valueOf(selected));
 
-			prtBut.setEnabled(true);
+		     if ( selected > 0 ) {
+		         prtBut.setEnabled(true);
+		         expBut.setEnabled(true);
+		    }
 			seld.repaint();
 
 		}
 	}
 
 	class PrtListener implements ActionListener {
+		@Override
 		public void actionPerformed(ActionEvent e) {
 			String q = queryToPrint;
 			ResultSet rSet;
@@ -544,5 +571,84 @@ public class Stat2 implements Menuable {
 			}
 		}
 	}
+
+	   class ExpListener implements ActionListener {
+		     @Override
+			public void actionPerformed(ActionEvent e) {
+		       String q = queryToPrint;
+		       ResultSet rSet;
+		       q = "SELECT * FROM EDECMA WHERE numarc is NOT NULL" + q + " ORDER by numarc";
+		       rSet = Jedecma.dbmgr.executeQuery(q);
+
+		       String bn = "stat2";
+				File f = new File(Uti1.getWrkDir() + bn + ".csv");
+
+				while (f.exists()) {
+					fileCnt++;
+					f = new File(Uti1.getWrkDir() + bn + "-" + fileCnt + ".csv");
+				}
+
+				System.out.println("writing to " + f);
+
+				FileWriter sw = null;
+				try {
+					sw = new FileWriter(f);
+				} catch (IOException e1) {
+					e1.printStackTrace();
+				}
+
+				CSVWriter writer = new CSVWriter(sw,';');
+
+				try {
+					ColumnNames cn = new ColumnNames();
+					String[] entries = cn.getColNames(rSet);
+					writer.writeNext(entries); // custom column header
+
+				    writer.writeAll(rSet, false); // no column header
+					//writer.writeAll(rSet, true); // standard column header
+					writer.close();
+
+					Object[] options = { Jedecma.localMessagesBundle.getString("VIEW"), Jedecma.localMessagesBundle.getString("CANCEL") };
+					int n = JOptionPane.showOptionDialog(
+							null,
+							Jedecma.localMessagesBundle.getString("EXPORT_EDECMA_MSG")
+									+ ": " + f,
+							Jedecma.localMessagesBundle.getString("EXPORT_EDECMA"),
+							JOptionPane.WARNING_MESSAGE,
+							JOptionPane.OK_CANCEL_OPTION,
+							null,
+			                options,
+							options[1]
+							);
+					System.out.println("option dialog return value: " + n);
+					switch (n) {
+					case 0:
+						if(Desktop.isDesktopSupported()){
+							try{
+								System.out.println("launching the associated application to open the file");
+								Desktop.getDesktop().open(f); // opens file with spreadsheet
+							} catch (Exception de) {
+								System.out.println("unable to open file");
+							}
+						} else {
+							System.out.println("unable to launch the associated application to open the file");
+						}
+						break;
+					default:
+						break;
+					}
+
+				} catch (IOException ex) {
+					System.err.println(ex);
+					Uti1.error("file IO error", true);
+				} catch (SQLException ex) {
+					System.err.println(ex);
+					Uti1.error("SQL error", true);
+
+				}
+
+		     }
+	   }
+
 
 } // End Stat2 class
