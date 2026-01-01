@@ -1,7 +1,7 @@
 /*
  * DBFuncs.java - simple DB functions
  *
- * Copyright (c) 2025 Stefano Marchetti
+ * Copyright (c) 2026 Stefano Marchetti
  *
  * This file is part of Jedecma - breast ultrasound examinations archiving software
  *
